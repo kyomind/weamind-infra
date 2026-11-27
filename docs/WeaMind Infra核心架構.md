@@ -62,13 +62,13 @@ LINE → k8s.kyomind.tw → Hetzner LB (TCP passthrough) → K3s(Traefik，TLS�
 POSTGRES_PASSWORD: ""
 LINE_CHANNEL_SECRET: ""
 LINE_CHANNEL_ACCESS_TOKEN: ""
+REDIS_URL: "redis://weamind:<密碼>@<資料主機內網位址>:6379/0"  # 含帳密，所以放 Secret；不是 K8s service
 
 # 必填 - ConfigMap
 POSTGRES_USER: "<your_db_user>"
 POSTGRES_DB: "<your_db_name>"
 POSTGRES_HOST: "<原VM內網IP>"  # 重要：不是 K8s service name
 POSTGRES_PORT: "5432"
-REDIS_URL: "redis://<原VM內網IP>:6379/0"  # 重要：不是 K8s service
 ENV: "production"
 BASE_URL: "https://k8s.kyomind.tw"  # K8s 版專用端點
 ```

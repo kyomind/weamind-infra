@@ -66,8 +66,8 @@ Deployment 不自動掛載 ServiceAccount token，並以 hostname 拓撲分散�
 
 Deployment 透過 `envFrom` 注入兩個同命名空間資源：
 
-- `weamind-config`：非敏感設定，包括 `ENV=production`、`BASE_URL`、PostgreSQL 與 Redis 位址，以及 `PROCESSING_LOCK_TTL_SECONDS=2`。目前宣告的 PostgreSQL 位址為 `10.0.0.2:5433`，Redis 為 `redis://10.0.0.2:6379/0`；見 `manifests/configmap.yaml`。
-- `weamind-secret`：應用敏感設定的來源，必須另外提供；Deployment 只引用它，未在所列應用 manifests 中定義其內容。
+- `weamind-config`：非敏感設定，包括 `ENV=production`、`BASE_URL`、PostgreSQL 位址，以及 `PROCESSING_LOCK_TTL_SECONDS=2`。目前宣告的 PostgreSQL 位址為 `10.0.0.2:5433`；見 `manifests/configmap.yaml`。
+- `weamind-secret`：應用敏感設定的來源，必須另外提供；Deployment 只引用它，未在所列應用 manifests 中定義其內容。帶帳密的 `REDIS_URL` 也放在這裡。
 
 這些值作為容器環境變數載入；更新 ConfigMap 或 Secret 後，已執行容器的環境變數不會自動更新，需安排 Pod 重新建立。敏感值應放在 Secret，不應寫入 ConfigMap。
 

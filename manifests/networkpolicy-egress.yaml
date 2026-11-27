@@ -27,7 +27,7 @@ spec:
           port: 53
     - to:
         - ipBlock:
-            cidr: 10.0.0.2/32 # bastion：對照 configmap.yaml 的 POSTGRES_HOST、REDIS_URL
+            cidr: 10.0.0.2/32 # bastion：對照 configmap.yaml 的 POSTGRES_HOST 與 weamind-secret 的 REDIS_URL
       ports:
         - protocol: TCP
           port: 5433

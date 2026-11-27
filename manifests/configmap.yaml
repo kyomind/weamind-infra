@@ -12,6 +12,4 @@ data:
   POSTGRES_DB: "weamind"
   POSTGRES_USER: "wea_bot"
 
-  REDIS_URL: "redis://10.0.0.2:6379/0"
-
   PROCESSING_LOCK_TTL_SECONDS: "2"

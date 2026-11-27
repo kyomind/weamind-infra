@@ -13,6 +13,9 @@
 ### 入口與流量
 - **公開 Ingress 排除 `/metrics` 路徑**：`/metrics` 只供叢集內 Prometheus 透過 `ServiceMonitor` 直接從 Service 抓取，不需要對外開放。新增 Traefik `ipAllowList` Middleware（`manifests/middleware-block-metrics.yaml`）與對應的 `/metrics` Ingress（`manifests/ingress-block-metrics.yaml`），在入口層直接回傳 `403`，不轉送至應用 Pod。代價是增加一組 Ingress 與 Middleware manifest 需要維護，且若未來需要從特定外部來源存取 `/metrics`，須改為調整白名單或另開受保護端點。
 
+### 安全
+- **應用改用帳密連 Redis，`REDIS_URL` 從 ConfigMap 移到 `weamind-secret`**：資料主機的 Redis 改用 ACL，應用以專用的 `weamind` 帳號連線，連線字串因此含有密碼，依「設定與機密分開」的分界改放 Secret。`manifests/configmap.yaml` 拿掉這個 key；Secret 的值不進 Git，須另外建立或更新，`envFrom` 會在 Pod 重新建立時讀到它。代價是 Redis 位址不再能從 manifests 直接看到，改位址時要更新 Secret 並重新建立 Pod。
+
 ## [1.1.0] - 2026-11-14
 
 ### 工作負載
