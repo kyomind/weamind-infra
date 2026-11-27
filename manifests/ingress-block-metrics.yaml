@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weamind-block-metrics
+  namespace: weamind
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: weamind-https-redirect@kubernetescrd,weamind-block-metrics@kubernetescrd
+spec:
+  tls:
+    - hosts:
+        - k8s.kyomind.tw
+      secretName: k8s-kyomind-tw-tls
+  ingressClassName: traefik
+  rules:
+    - host: k8s.kyomind.tw
+      http:
+        paths:
+          - path: /metrics
+            pathType: Prefix
+            backend:
+              service:
+                name: weamind-line-bot
+                port:
+                  number: 80

@@ -10,6 +10,9 @@
 
 ## [Unreleased]
 
+### 入口與流量
+- **公開 Ingress 排除 `/metrics` 路徑**：`/metrics` 只供叢集內 Prometheus 透過 `ServiceMonitor` 直接從 Service 抓取，不需要對外開放。新增 Traefik `ipAllowList` Middleware（`manifests/middleware-block-metrics.yaml`）與對應的 `/metrics` Ingress（`manifests/ingress-block-metrics.yaml`），在入口層直接回傳 `403`，不轉送至應用 Pod。代價是增加一組 Ingress 與 Middleware manifest 需要維護，且若未來需要從特定外部來源存取 `/metrics`，須改為調整白名單或另開受保護端點。
+
 ## [1.1.0] - 2026-11-14
 
 ### 工作負載

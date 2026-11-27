@@ -1,0 +1,11 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: block-metrics
+  namespace: weamind
+spec:
+  # Deny external requests by restricting sourceRange to loopback only.
+  ipAllowList:
+    sourceRange:
+      - 127.0.0.1/32
+    rejectStatusCode: 403
