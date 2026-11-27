@@ -44,10 +44,33 @@ kubectl apply --dry-run=server -f manifests/middleware-block-metrics.yaml -f man
 
 輸出為 `middleware.traefik.io/block-metrics created (server dry run)` 與 `ingress.networking.k8s.io/weamind-block-metrics created (server dry run)`。
 
-### 部署後驗證
+### 部署與部署後驗證（2026-11-28，已觀測）
 
-套用 manifests 後，應確認以下三項：
+只套用新增的兩份 manifest，不跑整個 `manifests/` 的 `make deploy`，避免把其他檔案與叢集之間的差異一起套進去：
 
-1. 從公網存取 `https://k8s.kyomind.tw/metrics` 回傳 `403`（不再是 `200`）。
-2. 從公網存取 `https://k8s.kyomind.tw/health` 維持 `200`。
-3. 叢集內 Prometheus 的 `weamind-line-bot` target 維持 `up`。
+```bash
+kubectl apply -f manifests/middleware-block-metrics.yaml -f manifests/ingress-block-metrics.yaml
+```
+
+從公網驗證（`curl --path-as-is`）：
+
+| 請求 | 套用前 | 套用後 |
+| --- | --- | --- |
+| `GET /metrics` | `200`（Prometheus 格式） | `403` |
+| `/metrics/`、`/metrics?x=1`、`/%6Detrics`、`/metrics%2F`、`//metrics`、`/./metrics`、`/metrics/../metrics` | — | 全部 `403` |
+| `/Metrics`、`/METRICS` | — | `404`（由 app 回應，沒有指標內容） |
+| `http://` 的 `/metrics` | — | `301`（先導向 HTTPS） |
+| `GET /health` | `200` | `200` |
+| `POST /line/webhook`（不帶簽章） | — | `422`，由 FastAPI 回應缺少 `X-Line-Signature`，表示請求仍轉送到 app |
+
+叢集內：Prometheus 的 `weamind-line-bot` 各 target 在套用後的抓取仍是 `up`，`lastError` 為空。
+
+`ipAllowList` 只放行 `127.0.0.1/32`，實際上等於全部拒絕：公開流量經 Hetzner Load Balancer 的 TCP passthrough 進入 Traefik，Service 是 `externalTrafficPolicy: Cluster`，來源位址不會是 loopback。Middleware 沒有設定 `ipStrategy`，不採用 `X-Forwarded-For`，偽造 header 無法繞過。
+
+## 回退方式
+
+```bash
+kubectl delete -f manifests/ingress-block-metrics.yaml -f manifests/middleware-block-metrics.yaml
+```
+
+刪除後所有路徑回到主 Ingress 的 `/` 規則。
