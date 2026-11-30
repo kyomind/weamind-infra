@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-01
+
 ### 設定
 - **ConfigMap 補上 `LINE_CHANNEL_ID`**：WeaMind app 從 `1.3.1` 起要求設定 LINE Login channel ID，用來確認 LIFF 權杖是發給自己的 channel；叢集原本沒有這個值，地點設定的 API 一律回 `500`。這個 ID 已公開在 LIFF ID 與 LIFF URL 中，不是機密，所以放在 ConfigMap 而不是 Secret。ConfigMap 透過 `envFrom` 注入，變更後要重新建立 Pod 才會生效。
 
