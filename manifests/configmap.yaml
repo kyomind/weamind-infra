@@ -6,6 +6,7 @@ metadata:
 data:
   ENV: "production"
   BASE_URL: "https://k8s.kyomind.tw"
+  LINE_CHANNEL_ID: "2007938807" # LINE Login（LIFF）channel ID，用於驗證 LIFF 權杖的發行對象；公開值，不屬機密
 
   POSTGRES_HOST: "10.0.0.2"
   POSTGRES_PORT: "5433"
