@@ -25,7 +25,7 @@
 
 **架構摘要**：
 - **混合式執行環境**：應用層部署於 K8s，資料層保留在堡壘機，兩者透過 Hetzner Private Network 互通。
-- **入口與切換模型**：Hetzner Load Balancer 負責外部入口，Traefik 在叢集內終止 TLS，K8s 與單機環境則透過 LINE webhook URL 切換流量。
+- **入口模型**：Hetzner Load Balancer 負責外部入口，Traefik 在叢集內終止 TLS；遷移期間透過 LINE webhook URL 從單機環境切換到 K8s，單機版應用現已退役。
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ Hetzner 託管憑證不支援 Cloudflare DNS，改用 cert-manager 搭配 DNS-01
 
 ### LINE Webhook URL 切換
 
-秒級生效，無 DNS 傳播延遲。K8s 與單機環境可並行運行，方便測試與 rollback。
+秒級生效，無 DNS 傳播延遲。遷移期間 K8s 與單機環境並行運行，方便測試與 rollback；切換完成後單機版應用已退役，`api.kyomind.tw` 不再提供應用服務，對外端點只有 `k8s.kyomind.tw`。
 
 ## Related Resources
 

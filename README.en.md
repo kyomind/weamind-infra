@@ -25,7 +25,7 @@
 
 **Architecture summary**:
 - **Hybrid runtime**: The application layer runs on K8s while the data layer stays on the bastion VM, connected through Hetzner Private Network.
-- **Ingress and cutover model**: Hetzner Load Balancer handles the public entry, Traefik terminates TLS inside the cluster, and traffic is switched between K8s and the single-server environment through the LINE webhook URL.
+- **Ingress model**: Hetzner Load Balancer handles the public entry and Traefik terminates TLS inside the cluster. During the migration, traffic was cut over from the single-server environment to K8s through the LINE webhook URL; the single-server app has since been retired.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ Hetzner's managed certificates don't support Cloudflare DNS, so cert-manager wit
 
 ### LINE Webhook URL switching
 
-Takes effect in seconds with no DNS propagation delay. K8s and single-server environments can run in parallel, making testing and rollback straightforward.
+Takes effect in seconds with no DNS propagation delay. During the migration, K8s and single-server environments ran in parallel, making testing and rollback straightforward. The single-server app has since been retired: `api.kyomind.tw` no longer serves the app, and `k8s.kyomind.tw` is the only public endpoint.
 
 ## Related Resources
 
