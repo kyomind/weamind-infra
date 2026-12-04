@@ -39,12 +39,27 @@ This repository covers the runtime infrastructure stack, observability tooling, 
 - **Helm** + **kube-prometheus-stack** (Prometheus / Grafana observability)
 - **Terraform** on GCP Free Tier for IaC experiments
 
+## Repository Structure
+
+- `manifests/` — Kubernetes manifests for the WeaMind app (Namespace, ConfigMap, Deployment, Service, Ingress, Traefik Middlewares, NetworkPolicies, PDB, ServiceMonitor; `Secret` is excluded from Git)
+- `helm/` — Helm values for observability (`kube-prometheus-stack`)
+- `terraform/` — Terraform IaC configurations and notes for GCP VMs
+- `docs/` — Architecture diagrams, implementation records (`DONE-*`), handoffs (`HANDOFF-*`), Wiki output, and historical plans
+- `references/` — Release rules (`release-management.md`), CI-to-K8s flow, and application reference configs
+- `learning/` — Topic preworks (`prework/`) and repo-backed lessons (`lessons/`)
+- `darkmind/` — Standalone Kubernetes troubleshooting lab isolated in the `darkmind` namespace
+- `review/` — Review-mode Q&A notes and rotated archives
+- `Makefile` — Deployment/rollout/rollback entry points (`make deploy`, etc.) and prompt index generation
+- `CHANGELOG.md` — Keep a Changelog record of cluster changes with design rationale and trade-offs
+
+For AI collaboration rules and operational boundaries, see [AGENTS.md](AGENTS.md).
+
 ## Deployment Overview
 
 1. **K3s cluster setup**: Install K3s server on the control plane, join worker nodes via node-token, and bind the cluster to the private network interface during setup.
 2. **Traefik configuration**: Ensure the built-in Ingress Controller binds to the private network.
 3. **cert-manager installation**: Deploy cert-manager + ClusterIssuer (Cloudflare DNS-01).
-4. **Application deployment**: Apply the YAMLs in `manifests/` in order — Namespace → ConfigMap → Secret → Deployment → Service → Ingress.
+4. **Application deployment**: Create the `Secret` separately in the cluster (not committed to Git), then run `make deploy` to apply `manifests/` (Namespace, ConfigMap, Deployment, Service, Ingress, Traefik Middlewares, NetworkPolicies, PDB, and ServiceMonitor).
 5. **Public entry setup**: Configure the Hetzner Load Balancer for TCP 443 forwarding and health checks, then point Cloudflare DNS to the LB public IP.
 6. **Traffic switch**: Update the LINE Developers webhook URL to cut traffic over from `api.kyomind.tw` to `k8s.kyomind.tw`.
 

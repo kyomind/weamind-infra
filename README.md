@@ -39,12 +39,27 @@
 - **Helm** + **kube-prometheus-stack**（Prometheus / Grafana observability）
 - **Terraform** 於 GCP Free Tier 的 IaC 實作
 
+## Repository Structure
+
+- `manifests/`：WeaMind 應用的 Kubernetes 宣告（Namespace、ConfigMap、Deployment、Service、Ingress、Traefik Middleware、NetworkPolicy、PDB、ServiceMonitor；`Secret` 不進 Git）
+- `helm/`：可觀測性 Helm values（`kube-prometheus-stack`）
+- `terraform/`：GCP VM 的 Terraform IaC 實作與說明
+- `docs/`：架構圖、設計與完成紀錄（`DONE-*`）、交接文件（`HANDOFF-*`）、Wiki 產物與歷史計畫
+- `references/`：發版規則（`release-management.md`）、CI-to-K8s 流程與應用端設定參考
+- `learning/`：主題外部預習（`prework/`）與 repo-backed 學習紀錄（`lessons/`）
+- `darkmind/`：獨立於 `darkmind` namespace 的 Kubernetes 故障排查練習場
+- `review/`：複習模式問答筆記與輪替歸檔
+- `Makefile`：部署、rollout、rollback 入口（`make deploy` 等）與 prompt 索引產生
+- `CHANGELOG.md`：以 Keep a Changelog 格式記錄每次叢集變更、理由與取捨
+
+AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)。
+
 ## Deployment Overview
 
 1. **K3s 叢集建立**：control-plane 安裝 K3s server，workers 使用 node-token 加入，並在建置時綁定私有網路介面。
 2. **Traefik 設定**：確保內建 Ingress Controller 正確綁定私有網路。
 3. **cert-manager 安裝**：部署 cert-manager + ClusterIssuer（Cloudflare DNS-01）。
-4. **應用部署**：依序套用 `manifests/` 中的 YAML（Namespace → ConfigMap → Secret → Deployment → Service → Ingress）。
+4. **應用部署**：另行於叢集建立 `Secret`（不進 Git），再以 `make deploy` 套用 `manifests/` 中的資源（Namespace、ConfigMap、Deployment、Service、Ingress、Traefik Middleware、NetworkPolicy、PDB、ServiceMonitor）。
 5. **公開入口配置**：設定 Hetzner Load Balancer 的 TCP 443 轉發與健康檢查，並讓 Cloudflare DNS 指向 LB 公網 IP。
 6. **流量切換**：修改 LINE Developers webhook URL，將流量從 `api.kyomind.tw` 切換到 `k8s.kyomind.tw`。
 

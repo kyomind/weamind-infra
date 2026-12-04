@@ -12,7 +12,7 @@
 
 ## Routing Model
 
-每個新的學習操作都從這裡開始。
+進入 lesson、延續既有學習工作，或不確定是否需要 prework 時，從這裡開始；新主題直接建立 prework 可依 root `AGENTS.md` Step 1 進入 `learning/prework/AGENTS.md`。
 
 順序如下：
 
@@ -73,7 +73,7 @@
 當使用者只說「continue」或「繼續」時，先確認目前學習位置：
 
 1. 若有 active plan，先讀它判斷今日位置；12 週計畫與各 phase 計畫已全部完成，只作歷史脈絡。
-2. 若有進行中的 lesson，先讀該 lesson 的 `02-qa.md`。
+2. 若有進行中的 lesson，改讀 `learning/lessons/AGENTS.md` 的「Active Continue」，依目前 active file 接續。
 3. 依未完成工作 route 到目前 active 的 prework 或 lesson file。
 
 ## Self-Check

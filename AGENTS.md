@@ -27,7 +27,7 @@ Treat WeaMind as one project with two repositories and two layers of responsibil
 
 Use the two-repo project model when explaining architecture, deployment, or debugging choices.
 
-For architecture facts, read `README.md`, `docs/WeaMind Infra核心架構.md`, `docs/WeaMind-README.md`, and the relevant manifests.
+For current cluster declarations and concrete values, `manifests/`, `helm/`, `CHANGELOG.md`, and `.env.example` are authoritative. `README.md`, `docs/WeaMind Infra核心架構.md`, and `docs/WeaMind-README.md` provide architecture background; if they conflict with `manifests/`, follow `manifests/`.
 
 ## CKA Repository Boundary
 
@@ -64,14 +64,14 @@ To run a lesson (`QA`, `command` drill, report) when Kyo asks for one, or to con
 ## Reference Files
 
 - For past decisions and incident history, search `docs/` (`DONE-*`, `HANDOFF-*`).
-- `.privatedocs/` is gitignored and holds private context. Read `ai-memories.md` for handoff notes and stable interaction preferences, and `weamind/` when deeper debug context or decision history is needed.
-- `PROGRESS.md`, `.privatedocs/12週計畫.md`, the phase plans, and `.privatedocs/28day-progress.md` are history: read them for context and leave them unchanged.
+- `.privatedocs/` is gitignored and holds private context. Read `.privatedocs/ai-memories.md` for handoff notes and stable interaction preferences, and `.privatedocs/weamind/` when deeper debug context or decision history is needed.
+- `PROGRESS.md`, `12-WEEK-PLAN.md`, `.privatedocs/12週計畫.md`, the phase plans, and `.privatedocs/28day-progress.md` are history: read them for context and leave them unchanged.
 
 If a stable rule already belongs in repo documentation, update the repo file rather than duplicating it into a memory file.
 
 ## Configuration Work
 
-For manifest, environment, or deployment changes, inspect the actual files before answering or editing. Use `manifests/`, `.env.example`, `docs/WeaMind Infra核心架構.md`, and the relevant lesson or reference docs as the source for concrete values.
+For manifest, environment, or deployment changes, inspect the actual files before answering or editing. Take current settings and concrete values from `manifests/`, `helm/`, `CHANGELOG.md`, and `.env.example` first; treat `docs/WeaMind Infra核心架構.md`, `README.md`, `docs/WeaMind-README.md`, and lesson or reference docs as background context, and follow `manifests/` whenever they conflict.
 
 Keep the stable boundary in mind: non-sensitive settings belong in ConfigMap; sensitive settings belong in Secret. Use manifest-defined deployment defaults when they exist.
 

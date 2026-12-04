@@ -20,7 +20,7 @@ lesson 適用於：
 
 ## Lesson Mode
 
-每日計畫若進入 lesson，應先明示 `Lesson mode`。合法值與讀取順序以 `learning/lessons/plugins/lesson-modes.md` 為準。
+進入 lesson 時，應先明示 `Lesson mode`。合法值與讀取順序以 `learning/lessons/plugins/lesson-modes.md` 為準。
 
 常見 routing：
 
@@ -79,7 +79,7 @@ implement-heavy mode 使用該 mode 專用骨架，通常包含 `06-implementati
 8. Why / How 題
 9. 完成標準
 
-若當天計畫已指定 command-heavy 或 implement-heavy mode，`01-outline.md` 要寫明 mode、流程順序、驗收訊號與邊界。
+若本次 lesson 指定 command-heavy 或 implement-heavy mode，`01-outline.md` 要寫明 mode、流程順序、驗收訊號與邊界。
 
 ## 預設流程
 
