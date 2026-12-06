@@ -1,0 +1,38 @@
+name: CI
+
+# Static checks only: no cluster access and no credentials.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: "1.15.1"
+          terraform_wrapper: false
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive terraform/
+      - name: Terraform validate
+        run: |
+          for dir in terraform/*/; do
+            # A module that commits .terraform.lock.hcl must not resolve new providers in CI.
+            if [ -f "${dir}.terraform.lock.hcl" ]; then
+              terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            else
+              terraform -chdir="$dir" init -backend=false -input=false
+            fi
+            terraform -chdir="$dir" validate -no-color
+          done
+      - name: YAML syntax
+        run: ruby -ryaml -e 'Dir.glob("{manifests,helm,darkmind}/**/*.yaml").each { |f| YAML.load_stream(File.read(f)) }'
+      - name: Prompt index is up to date
+        run: make update-prompt-index && git diff --exit-code -- .github/prompts/index.md

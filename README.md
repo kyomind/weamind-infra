@@ -49,10 +49,17 @@
 - `learning/`：主題外部預習（`prework/`）與 repo-backed 學習紀錄（`lessons/`）
 - `darkmind/`：獨立於 `darkmind` namespace 的 Kubernetes 故障排查練習場
 - `review/`：複習模式問答筆記與輪替歸檔
+- `.github/workflows/`：GitHub Actions workflow（靜態驗證 CI、Pages 部署、Release）
 - `Makefile`：部署、rollout、rollback 入口（`make deploy` 等）與 prompt 索引產生
 - `CHANGELOG.md`：以 Keep a Changelog 格式記錄每次叢集變更、理由與取捨
 
 AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)。
+
+## CI
+
+`.github/workflows/ci.yml` 在每個 PR 與推上 `main` 時跑 `Validate` job，只做靜態檢查、不連叢集也不用憑證：Terraform 格式與逐模組 `validate`、`manifests/`／`helm/`／`darkmind/` 的 YAML 語法、以及 `.github/prompts/index.md` 是否與各 prompt 的 `description:` 同步。各檢查的實際指令以 workflow 為單一維護來源。
+
+`pages.yml`（架構圖與 Wiki 發布）與 `release.yml`（`v*` tag 發版）是另外兩條互不相關的 workflow。
 
 ## Deployment Overview
 
