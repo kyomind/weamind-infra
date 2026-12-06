@@ -33,6 +33,11 @@ jobs:
             terraform -chdir="$dir" validate -no-color
           done
       - name: YAML syntax
-        run: ruby -ryaml -e 'Dir.glob("{manifests,helm,darkmind}/**/*.yaml").each { |f| YAML.load_stream(File.read(f)) }'
+        run: ruby -rpsych -e 'Dir.glob("{manifests,helm,darkmind}/**/*.yaml").each { |f| Psych.parse_stream(File.read(f)) }'
       - name: Prompt index is up to date
-        run: make update-prompt-index && git diff --exit-code -- .github/prompts/index.md
+        env:
+          LC_ALL: C
+        run: |
+          make update-prompt-index
+          git diff -- .github/prompts/index.md
+          git diff --exit-code -- .github/prompts/index.md

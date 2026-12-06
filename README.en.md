@@ -49,6 +49,7 @@ This repository covers the runtime infrastructure stack, observability tooling, 
 - `learning/` — Topic preworks (`prework/`) and repo-backed lessons (`lessons/`)
 - `darkmind/` — Standalone Kubernetes troubleshooting lab isolated in the `darkmind` namespace
 - `review/` — Review-mode Q&A notes and rotated archives
+- `.github/workflows/` — GitHub Actions workflows (static validation CI, Pages deployment, Release)
 - `Makefile` — Deployment/rollout/rollback entry points (`make deploy`, etc.) and prompt index generation
 - `CHANGELOG.md` — Keep a Changelog record of cluster changes with design rationale and trade-offs
 
