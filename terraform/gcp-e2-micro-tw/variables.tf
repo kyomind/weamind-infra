@@ -1,11 +1,11 @@
 variable "project_id" {
   description = "GCP project ID for the Taiwan e2-micro VM exercise."
-  type        = string
+      type = string
 }
 
 variable "region" {
   description = "Taiwan region for this paid VM exercise."
-  type        = string
+      type = string
   default     = "asia-east1"
 
   validation {
@@ -16,7 +16,7 @@ variable "region" {
 
 variable "zone" {
   description = "Zone under the selected Taiwan region."
-  type        = string
+      type = string
   default     = "asia-east1-b"
 
   validation {
@@ -27,13 +27,13 @@ variable "zone" {
 
 variable "instance_name" {
   description = "Name of the VM instance."
-  type        = string
+      type = string
   default     = "e2-micro-tw"
 }
 
 variable "machine_type" {
   description = "Machine type for the low-cost Taiwan VM."
-  type        = string
+      type = string
   default     = "e2-micro"
 
   validation {
@@ -44,7 +44,7 @@ variable "machine_type" {
 
 variable "boot_disk_size_gb" {
   description = "Boot disk size in GB, initially kept at 25 GB to leave billing buffer."
-  type        = number
+      type = number
   default     = 25
 
   validation {
@@ -55,7 +55,7 @@ variable "boot_disk_size_gb" {
 
 variable "boot_disk_type" {
   description = "Boot disk type for the VM."
-  type        = string
+      type = string
   default     = "pd-balanced"
 
   validation {
@@ -66,33 +66,33 @@ variable "boot_disk_type" {
 
 variable "image_project" {
   description = "Project that hosts the boot image."
-  type        = string
+      type = string
   default     = "debian-cloud"
 }
 
 variable "image_family" {
   description = "Image family for the boot disk."
-  type        = string
+      type = string
   default     = "debian-12"
 }
 
 variable "network_name" {
   description = "Network used by the VM."
-  type        = string
+      type = string
   default     = "default"
 }
 
 variable "ssh_source_ranges" {
   description = "CIDR ranges allowed to SSH into the VM."
-  type        = list(string)
+      type = list(string)
 }
 
 variable "ssh_username" {
   description = "Linux username used for SSH login via instance metadata."
-  type        = string
+      type = string
 }
 
 variable "ssh_public_key_path" {
   description = "Absolute path to the SSH public key file used for VM login."
-  type        = string
+      type = string
 }
