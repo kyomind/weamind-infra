@@ -24,3 +24,4 @@ Thumbs.db
 # Claude Code personal settings
 .claude/settings.local.json
 docs/wiki/temp/
+.vscode/markdown-preview.css
