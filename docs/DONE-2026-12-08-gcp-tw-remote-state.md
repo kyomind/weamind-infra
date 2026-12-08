@@ -54,15 +54,14 @@
 - 分支 `tw-state-gcs`、`tw-state-baseline` 已刪；Herdr worktree 已移除，裡面從未有 state 或 tfvars；本次協作開的分頁已全部關閉。
 - 收尾追加：`AGENTS.md` 的 Public Repo Boundary 補上「SSH 只寫用 gcloud 連線，不寫使用者名稱、金鑰路徑或可直接複製的連線指令」；#20 已留言記錄驗收條件改為主力機單機。
 - 工作機的 clone 與重寫後的 `main` 分岔，下次要 `git fetch && git reset --hard origin/main`，不要直接 `pull --rebase`。
-- Issue：#20、#21、#22、#23 全 OPEN。#21 與 #22 的實作已完成、有脫敏留言，只差 Kyo 決定是否關票；#23 未做。另開了 #24 處理舊交接檔的 SSH 連線細節。
+- Issue：#21、#22 已關閉（實作與驗證完成）。仍 OPEN：#20 父票（等 #23 有結論才能收）、#23 工作機驗收（保留待辦、不要照票面執行）、#24 舊交接檔的 SSH 連線細節。
 
 ## 待處理
 
 1. **#23**：保留待辦。內容目前寫的是「工作機唯讀驗收」，與 Kyo 現在的立場衝突，未來要嘛改寫成別的驗證形式，要嘛關成 wontfix；不要直接照票面執行。
 2. **備份保留期限**：原本綁「兩台驗收完成」，條件已失效，需要 Kyo 決定何時可以刪。
-3. **關票**：依 Kyo 一貫做法，整合且驗證通過後才關。#21／#22 已具備條件，等他點頭。
-4. **#24**：舊交接檔的 SSH 使用者名稱、金鑰路徑與連線指令仍在公開 repo 裡（既有問題，2026-06-04 起就存在）。
-5. 未建立 release、未加 CHANGELOG 條目、未打 tag。若這次改動要發版，照 `references/release-management.md` 與 `.github/prompts/release.prompt.md`。
+3. **#24**：舊交接檔的 SSH 使用者名稱、金鑰路徑與連線指令仍在公開 repo 裡（既有問題，2026-06-04 起就存在）。
+4. 未建立 release、未加 CHANGELOG 條目、未打 tag。若這次改動要發版，照 `references/release-management.md` 與 `.github/prompts/release.prompt.md`。
 
 ## 下次怎麼如法炮製
 
