@@ -66,9 +66,11 @@ AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)。
 1. **K3s 叢集建立**：control-plane 安裝 K3s server，workers 使用 node-token 加入，並在建置時綁定私有網路介面。
 2. **Traefik 設定**：確保內建 Ingress Controller 正確綁定私有網路。
 3. **cert-manager 安裝**：部署 cert-manager + ClusterIssuer（Cloudflare DNS-01）。
-4. **應用部署**：另行於叢集建立 `Secret`（不進 Git），再以 `make deploy` 套用 `manifests/` 中的資源（Namespace、ConfigMap、Deployment、Service、Ingress、Traefik Middleware、NetworkPolicy、PDB、ServiceMonitor）。
+4. **應用部署**：首次部署時，先準備 `weamind` Namespace、同一命名空間裡的 `weamind-secret`（不進 Git），以及 `ServiceMonitor` 所需的 CRD（由可觀測性堆疊提供）。`make deploy` 會套用 `manifests/`，並等待 Deployment rollout 完成。
 5. **公開入口配置**：設定 Hetzner Load Balancer 的 TCP 443 轉發與健康檢查，並讓 Cloudflare DNS 指向 LB 公網 IP。
 6. **流量切換**：修改 LINE Developers webhook URL，將流量從 `api.kyomind.tw` 切換到 `k8s.kyomind.tw`。
+
+目前仍以 `make deploy` 手動部署；Argo CD 已安裝，但尚未建立 Application。導入規劃見 [GitOps 實作清單](docs/gitops-implementation-checklist.md)。
 
 詳細實作進度與踩坑記錄請見 [PROGRESS.md](PROGRESS.md)；各版本的變更與設計理由請見 [CHANGELOG.md](CHANGELOG.md)。
 

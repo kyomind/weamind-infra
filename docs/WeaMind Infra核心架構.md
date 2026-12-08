@@ -47,7 +47,7 @@ LINE → k8s.kyomind.tw → Hetzner LB (TCP passthrough) → K3s(Traefik，TLS�
 
 ## K8s 需部署的服務
 
-僅 **line-bot**，不包含 PostgreSQL 和 Redis。
+WeaMind 的應用服務只有 **line-bot** 部署在叢集；PostgreSQL 和 Redis 留在 VM。叢集也運行獨立的可觀測性元件，Helm values 見 `helm/watchmind-values.yaml`。
 
 | Service  | Image                     | Port | Type                     |
 | -------- | ------------------------- | ---- | ------------------------ |
@@ -57,7 +57,7 @@ LINE → k8s.kyomind.tw → Hetzner LB (TCP passthrough) → K3s(Traefik，TLS�
 
 ## Critical Environment Variables
 
-現行值以 `manifests/configmap.yaml` 為準；Secret 不進 Git，需另外建立。
+非敏感設定以 `manifests/configmap.yaml` 為準；Deployment 透過 `envFrom` 載入 `weamind-config` 和同一命名空間的 `weamind-secret`。Secret 不進 Git，需另外建立。
 
 ```yaml
 # 必填 - Secrets
@@ -98,8 +98,8 @@ command:
 
 ## Health Checks
 
-- **Endpoint**: `/health`
-- **Port**: 8000
+- **Readiness 與 liveness probes**：都以 HTTP 檢查容器連接埠 `8000` 的 `/health`。
+- **Prometheus 指標**：`manifests/service-monitor.yaml` 在叢集內透過 Service 發現抓取目標，抓取 `/metrics`；公開 Ingress 不轉送該路徑。
 
 ## 成功標準
 
