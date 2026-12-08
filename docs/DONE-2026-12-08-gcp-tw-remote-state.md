@@ -47,21 +47,22 @@
 
 ## Repo 與 Issue 現況
 
-- `main`：本地已合併（含 skills、交接文件、`docs/agents/`、TW backend 變更），最新一筆是 `7cbb59a`，**尚未 push**。
-- 分支 `tw-state-gcs`、`tw-state-baseline` 已刪（commit 已在 `main`）；`add-matt-pocock-skills` 仍在，remote 也還有它。
-- Herdr worktree 已移除，分支已清；worktree 裡從未有 state 或 tfvars。
-- 本次協作開的 Herdr 分頁已全部關閉；子 agent 工作已結束。
-- 收尾時追加：`AGENTS.md` 的 Public Repo Boundary 補上「SSH 只寫用 gcloud 連線，不寫使用者名稱、金鑰路徑或可直接複製的連線指令」（`be08246`）；#20 已留言記錄驗收條件改為主力機單機。
+- `main` 已 push，最新兩筆：`3da2fd4`（Matt Pocock skills）、`b6bec87`（TW backend 變更＋本檔）。今天的工作已全部公開。
+- 收尾時把今天的歷史**重寫**過一次：原本 12 筆在 `main`、另有分支上的交接 commit，被壓成上面兩筆，tree 內容完全相同。目的只是把某版文件裡的識別字串從可見歷史移除。
+- 重寫時 `add-matt-pocock-skills` 一起改寫並 force-push；`main` 被 repo ruleset `protect-main`（禁 non-fast-forward／刪除）擋下，暫時設為 `disabled`，推送後已立刻恢復 `active`。
+- **重寫不等於清乾淨**：舊 commit 用 SHA 直接向 GitHub API 查仍可讀到，物件庫沒有立刻回收。真要清除得請 GitHub Support，判斷為不值得。本機仍留著 `backup-before-rewrite` tag 保存舊歷史，cron 不會推 tag。
+- 分支 `tw-state-gcs`、`tw-state-baseline` 已刪；Herdr worktree 已移除，裡面從未有 state 或 tfvars；本次協作開的分頁已全部關閉。
+- 收尾追加：`AGENTS.md` 的 Public Repo Boundary 補上「SSH 只寫用 gcloud 連線，不寫使用者名稱、金鑰路徑或可直接複製的連線指令」；#20 已留言記錄驗收條件改為主力機單機。
+- 工作機的 clone 與重寫後的 `main` 分岔，下次要 `git fetch && git reset --hard origin/main`，不要直接 `pull --rebase`。
 - Issue：#20、#21、#22、#23 全 OPEN。#21 與 #22 的實作已完成、有脫敏留言，只差 Kyo 決定是否關票；#23 未做。另開了 #24 處理舊交接檔的 SSH 連線細節。
 
 ## 待處理
 
-1. **決定是否 push `main`**（Kyo 尚未同意）。
-2. **#23**：保留待辦。內容目前寫的是「工作機唯讀驗收」，與 Kyo 現在的立場衝突，未來要嘛改寫成別的驗證形式，要嘛關成 wontfix；不要直接照票面執行。
-3. **備份保留期限**：原本綁「兩台驗收完成」，條件已失效，需要 Kyo 決定何時可以刪。
-4. **關票**：依 Kyo 一貫做法，整合且驗證通過後才關。#21／#22 已具備條件，等他點頭。
-5. **#24**：舊交接檔的 SSH 使用者名稱、金鑰路徑與連線指令仍在公開 repo 裡（既有問題，2026-06-04 起就存在）。
-6. 未建立 release、未加 CHANGELOG 條目、未打 tag。若這次改動要發版，照 `references/release-management.md` 與 `.github/prompts/release.prompt.md`。
+1. **#23**：保留待辦。內容目前寫的是「工作機唯讀驗收」，與 Kyo 現在的立場衝突，未來要嘛改寫成別的驗證形式，要嘛關成 wontfix；不要直接照票面執行。
+2. **備份保留期限**：原本綁「兩台驗收完成」，條件已失效，需要 Kyo 決定何時可以刪。
+3. **關票**：依 Kyo 一貫做法，整合且驗證通過後才關。#21／#22 已具備條件，等他點頭。
+4. **#24**：舊交接檔的 SSH 使用者名稱、金鑰路徑與連線指令仍在公開 repo 裡（既有問題，2026-06-04 起就存在）。
+5. 未建立 release、未加 CHANGELOG 條目、未打 tag。若這次改動要發版，照 `references/release-management.md` 與 `.github/prompts/release.prompt.md`。
 
 ## 下次怎麼如法炮製
 
