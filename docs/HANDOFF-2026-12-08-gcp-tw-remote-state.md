@@ -42,7 +42,7 @@ TW VM 的原始實作見 `docs/HANDOFF-2026-06-04-gcp-e2-micro-tw-terraform.md`�
 
 ## 同一工作階段的獨立變更
 
-已在 `add-matt-pocock-skills` 分支以 `c7e8210` 提交 12 個專案 skills：`grill-with-docs`、`to-spec`、`to-tickets`、`implement`、`code-review`、`codebase-design`、`grilling`、`domain-modeling`、`setup-matt-pocock-skills`、`tdd`、`improve-codebase-architecture`、`triage`。已核對 `.agents/skills/` 實體檔、`.claude/skills/` symlink 與 `skills-lock.json`，原有 `stack-diagram` 保留。該提交與 Terraform 工作分開處理。
+已在 `add-matt-pocock-skills` 分支提交 12 個專案 skills：`grill-with-docs`、`to-spec`、`to-tickets`、`implement`、`code-review`、`codebase-design`、`grilling`、`domain-modeling`、`setup-matt-pocock-skills`、`tdd`、`improve-codebase-architecture`、`triage`。已核對 `.agents/skills/` 實體檔、`.claude/skills/` symlink 與 `skills-lock.json`，原有 `stack-diagram` 保留。該提交與 Terraform 工作分開處理。
 
 使用 `/to-spec` 或 `/to-tickets` 前需先跑 `/setup-matt-pocock-skills` 產出 `docs/agents/issue-tracker.md` 等前置檔案。本次未跑 setup。安裝器的 Snyk 掃描將 `domain-modeling` 和 `improve-codebase-architecture` 標為 Critical；未獨立核實，使用前需審閱報告與內容。
 

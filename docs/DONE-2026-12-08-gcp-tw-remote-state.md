@@ -4,7 +4,7 @@
 
 ## MEMOS
 
-- 這次在主力機完成 TW stack 的 GCS 遠端 backend 遷移，state 已從本機搬到 GCS，主力機驗證通過。**尚未 push，`main` 只有本地合併**（`0a7f83e`）。
+- 這次在主力機完成 TW stack 的 GCS 遠端 backend 遷移，state 已從本機搬到 GCS，主力機驗證通過。`main` 已合併並 push（重寫後的歷史見下方「Repo 與 Issue 現況」）。
 - 工作機**沒有**參與，也**不會**參與這份 GCP 的驗收。Kyo 明確表示不會在工作機操作自己的 GCP；#23 依 Kyo 決定**保留為待辦**，不關票，也不改成 wontfix。
 - 實際 bucket 名稱、專案 ID、backend SA email、lineage 與 serial 的原始值都只留在主力機本機，**不進 repo 與 issue**。被 Git 忽略的 backend 設定檔仍在原操作目錄，真實定位值在裡面。
 - 下一次接手要做的第一件事：讀 `docs/HANDOFF-2026-12-08-gcp-tw-remote-state.md` 對照舊計畫，再讀本檔看實際落點。本檔與舊交接有一處衝突：舊交接寫「兩台驗收才算完成」，Kyo 已改變決定，**以本檔為準**。
@@ -17,7 +17,7 @@
 
 1. **盤點**：主力機有被 Git 忽略的 `terraform.tfstate` 與 `terraform.tfvars`，`default` workspace。以 tfvars 指定的同一個 GCP 專案唯讀核對，四個 Terraform 位址都對應到現有資源：`google_compute_instance.e2_micro_tw`（`asia-east1-b`，RUNNING，數字 ID 相符）與三條 `google_compute_firewall.*`（同專案、同 VPC）。這是身分核對，不是 drift 檢查。
 2. **基準**：私有備份在 repo 與同步範圍外、排除 Time Machine、僅本人可讀，與原 state 逐位元組一致（`cmp -s` 回 0）。唯讀 `terraform plan -detailed-exitcode` 回 0（No changes），plan 前後 state 仍與備份一致。當次 Terraform 版本已記錄；provider 版本只有「plan 前後解析一致」的證據，沒有 provider 啟動日誌，Kyo 接受這個佐證層級。
-3. **Repo 變更**（兩個 commit，已合併到 `main`）：`c630fc6` 加空的 `backend "gcs" {}`、`.gitignore` 忽略 `backend.gcs.hcl`、假值範例 `backend.gcs.hcl.example`、README 改成四段各自核准的遷移流程；`4599059` 補上無金鑰 backend 專用 SA 與 backend-local impersonation 的說明。
+3. **Repo 變更**：加空的 `backend "gcs" {}`、`.gitignore` 忽略 `backend.gcs.hcl`、假值範例 `backend.gcs.hcl.example`、README 改成四段各自核准的遷移流程，並補上無金鑰 backend 專用 SA 與 backend-local impersonation 的說明。這些變更已包含在重寫後的最新 commit 裡。
 4. **雲端資源**（每一步都先問過 Kyo 才做）：
    - 建 TW 專用私有 bucket，`asia-east1`，建立請求同時開 PAP `enforced` 與 UBLA，無物件。
    - 啟用物件版本控管，**沒有**設任何 lifecycle／自動刪除。bucket 另有 GCS 預設的 soft delete 保留 7 天，屬正常預設。
