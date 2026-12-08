@@ -18,6 +18,20 @@ When working in this repo, optimize for:
 - reusable debugging sequences
 - article-ready material and work-transferable patterns rooted in real manifests, docs, and incidents
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for `kyomind/weamind-infra`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Use a single-context layout. See `docs/agents/domain.md`.
+
 ## Project Model
 
 Treat WeaMind as one project with two repositories and two layers of responsibility:
@@ -92,6 +106,8 @@ For a new feature, Kyo prefers to delegate the implementation to a subagent thro
 ## Public Repo Boundary
 
 This repo is public. Keep the cluster version, node connection details, SSH settings, and lists of remaining security risks out of files, commit messages, PR descriptions, and release notes; they belong in Kyo's private ops repo. Check before posting: the edit history of a PR description stays visible after a fix.
+
+For SSH, say "connect with gcloud" and stop there. Do not write login usernames, key file paths, or copy-pasteable connection commands, even when the key itself is not a secret.
 
 ## Commit Approval
 
