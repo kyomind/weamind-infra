@@ -29,8 +29,8 @@
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
-      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "stack-diagram": {
-      "commit": "1b375941783ff0b1503b91afa079cdf59a966523",
-      "computedHash": "d4dd481a34330ca756756142dad9bbcd4dc308f24e0063f501cbe22c573ffe37",
+      "commit": "7165b892bfabc6541da626d64e2821d6e007f971",
+      "computedHash": "665cd1991a1e4eb4a756d429744c84674d1c058da3124e5144ae4f27252c5f3e",
       "skillPath": "skills/stack-diagram/SKILL.md",
       "source": "caru-ini/stack-diagram",
       "sourceType": "github"
