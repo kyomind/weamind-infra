@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "stack-diagram": {
-      "commit": "7165b892bfabc6541da626d64e2821d6e007f971",
-      "computedHash": "665cd1991a1e4eb4a756d429744c84674d1c058da3124e5144ae4f27252c5f3e",
+      "commit": "9d785ce2e5b232cfcefceef73ecc6c7b715254b1",
+      "computedHash": "476d9ef072727f70981ebc0c409681644a80217e51b86f039232b628c3989967",
       "skillPath": "skills/stack-diagram/SKILL.md",
       "source": "caru-ini/stack-diagram",
       "sourceType": "github"

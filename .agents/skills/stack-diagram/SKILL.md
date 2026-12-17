@@ -111,6 +111,7 @@ If the diagram contains Japanese text, the render host needs a Japanese font, or
 
 Checklist while looking at it:
 - No arrow crosses label text; no arrowhead lands inside text
+- Edges sharing one face of a node sit 16px apart, centered on the face
 - Edge labels readable (they have a paper-colored halo — confirm it's working)
 - Every icon visible (white-on-white is the classic failure → dark tile), including group-label icons in the dark render
 - Group labels sit in their group's top-left corner, clear of nodes and edges; each group's left and right padding match
