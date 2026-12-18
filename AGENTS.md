@@ -20,17 +20,9 @@ When working in this repo, optimize for:
 
 ## Agent skills
 
-### Issue tracker
-
-Issues and specs live in GitHub Issues for `kyomind/weamind-infra`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the five default triage labels. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Use a single-context layout. See `docs/agents/domain.md`.
+- For issues, specs, or PR triage, read `docs/agents/issue-tracker.md` (GitHub Issues: `kyomind/weamind-infra`).
+- For triage, use the five default labels in `docs/agents/triage-labels.md`.
+- For domain terminology or architecture decisions, read `docs/agents/domain.md` for the single-context glossary and ADR conventions.
 
 ## Project Model
 
@@ -40,8 +32,6 @@ Treat WeaMind as one project with two repositories and two layers of responsibil
 - `weamind-infra`: the infra repo, containing Kubernetes manifests, deployment structure, environment configuration, and infra documentation
 
 Use the two-repo project model when explaining architecture, deployment, or debugging choices.
-
-For current cluster declarations and concrete values, `manifests/`, `helm/`, `CHANGELOG.md`, and `.env.example` are authoritative. `README.md`, `docs/WeaMind Infra核心架構.md`, and `docs/WeaMind-README.md` provide architecture background; if they conflict with `manifests/`, follow `manifests/`.
 
 ## CKA Repository Boundary
 
@@ -67,7 +57,7 @@ New topics are learned by building them. The default flow for a new topic, such 
 
 A change inside a topic Kyo already understands starts at step 2.
 
-To run a lesson (`QA`, `command` drill, report) when Kyo asks for one, or to continue an existing prework or lesson, start from `learning/AGENTS.md`.
+Start from `learning/AGENTS.md` when Kyo requests a lesson (`QA`, `command` drill, report), when resuming a prework or lesson, or when unsure whether prework is needed.
 
 ### Record File Style
 
@@ -85,7 +75,7 @@ If a stable rule already belongs in repo documentation, update the repo file rat
 
 ## Configuration Work
 
-For manifest, environment, or deployment changes, inspect the actual files before answering or editing. Take current settings and concrete values from `manifests/`, `helm/`, `CHANGELOG.md`, and `.env.example` first; treat `docs/WeaMind Infra核心架構.md`, `README.md`, `docs/WeaMind-README.md`, and lesson or reference docs as background context, and follow `manifests/` whenever they conflict.
+For questions or changes about cluster declarations, environment settings, or deployment, inspect the actual files before answering or editing. Take current settings and concrete values from `manifests/`, `helm/`, `CHANGELOG.md`, and `.env.example` first; treat `docs/WeaMind Infra核心架構.md`, `README.md`, `docs/WeaMind-README.md`, and lesson or reference docs as background context, and follow `manifests/` whenever they conflict.
 
 Keep the stable boundary in mind: non-sensitive settings belong in ConfigMap; sensitive settings belong in Secret. Use manifest-defined deployment defaults when they exist.
 

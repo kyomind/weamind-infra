@@ -53,7 +53,7 @@
 - `Makefile`：部署、rollout、rollback 入口（`make deploy` 等）與 prompt 索引產生
 - `CHANGELOG.md`：以 Keep a Changelog 格式記錄每次叢集變更、理由與取捨
 
-AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)。
+AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)；可重用的任務提示詞見 [Prompt 索引](.github/prompts/index.md)。
 
 ## 靜態驗證 CI
 
