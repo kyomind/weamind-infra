@@ -24,6 +24,15 @@ import glob, os, pathlib, sys
 SQUARE_CORNERS = (".scroller{border-radius:0!important;border:none!important}"
                   ".canvas{border-radius:0!important}")
 
+def launch(p):
+    """Headless Chromium from Playwright instance p, with libraries unpacked into /tmp/libs when present."""
+    lib_dirs = glob.glob("/tmp/libs/usr/lib/*")
+    if lib_dirs:
+        os.environ["LD_LIBRARY_PATH"] = ":".join(
+            lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")]).rstrip(":")
+    # headless Chromium hints glyph advances to whole pixels by default: uneven letter spacing
+    return p.chromium.launch(args=["--no-sandbox", "--font-render-hinting=none"])
+
 def main():
     args = sys.argv[1:]
     sel, scale, full, single = ".canvas", 2, False, False
@@ -38,11 +47,6 @@ def main():
     if len(args) != 2:
         print(__doc__); sys.exit(1)
     src, out = pathlib.Path(args[0]).resolve(), pathlib.Path(args[1])
-
-    lib_dirs = glob.glob("/tmp/libs/usr/lib/*")
-    if lib_dirs:
-        os.environ["LD_LIBRARY_PATH"] = ":".join(
-            lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")]).rstrip(":")
 
     # Japanese text renders with Chinese-variant glyphs when no JP font is installed
     import subprocess
@@ -73,8 +77,7 @@ def main():
         print(f"rendered {path}")
 
     with sync_playwright() as p:
-        # headless Chromium hints glyph advances to whole pixels by default: uneven letter spacing
-        b = p.chromium.launch(args=["--no-sandbox", "--font-render-hinting=none"])
+        b = launch(p)
         page = b.new_page(viewport={"width": 1200, "height": 1000}, device_scale_factor=scale)
         page.goto(src.as_uri())
         # .scroller clips a canvas wider than the viewport

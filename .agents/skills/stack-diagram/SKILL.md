@@ -1,19 +1,19 @@
 ---
 name: stack-diagram
-description: "Create cloud-architecture-style diagrams of tech stacks, system architectures, infra layouts, and service topologies — with real brand logos, grouped containers, and clean orthogonal arrows — delivered as self-contained HTML, a PNG image, a React/TSX component, or a live artifact. Use this skill whenever the user asks for an architecture / system / stack / infra diagram, a tech-stack overview, a service topology, a cloud-vendor-style diagram, or wants tech logos arranged into a picture of how their services connect — in any language, even if they don't name an output format, and even if the tools involved aren't cloud services."
+description: "Create cloud-architecture-style diagrams of tech stacks, system architectures, infra layouts, and service topologies — with real brand logos, grouped containers, and clean orthogonal arrows — delivered as self-contained HTML, a PNG image, a React/TSX component, an editable draw.io file, or a live artifact. Use this skill whenever the user asks for an architecture / system / stack / infra diagram (including one of an existing codebase), a tech-stack overview, a service topology, a cloud-vendor-style diagram, or wants tech logos arranged into a picture of how their services connect — in any language, even if they don't name an output format, and even if the tools involved aren't cloud services."
 license: MIT (see LICENSE); bundled fonts are SIL OFL 1.1
-compatibility: Python 3.9+ and network access to fetch logos; PNG output also needs Playwright with Chromium
+compatibility: Python 3.9+ and network access to fetch logos; PNG and draw.io output also need Playwright with Chromium
 ---
 
 # stack-diagram
 
-Produces engineering-drawing-style architecture diagrams: real logos on white tiles, labeled group boxes (like cloud-vendor VPC diagrams), orthogonal arrows with monospace labels, on a cool graph-paper background. One self-contained HTML file is the source of truth; PNG / TSX / artifact are derived from it.
+Produces engineering-drawing-style architecture diagrams: real logos on white tiles, labeled group boxes (like cloud-vendor VPC diagrams), orthogonal arrows with monospace labels, on a cool graph-paper background. One self-contained HTML file is the source of truth; PNG / TSX / draw.io / artifact are derived from it.
 
 ## Requirements
 
 - Python 3.9+ (standard library only for `fetch_icons.py`, `build.py` and `share.py`)
 - Network access to the icon sources (svgl.app, raw.githubusercontent.com, cdn.jsdelivr.net, aws.amazon.com and d1.awsstatic.com for AWS icons, services.google.com for Google Cloud icons, learn.microsoft.com and arch-center.azureedge.net for Azure icons, www.databricks.com for Databricks icons, dscache.tencent-cloud.cn for Tencent Cloud icons, www.iconfont.cn for Alibaba Cloud icons, plus the brand's own site or repo for `name=URL`) when fetching icons
-- Playwright + Chromium for `render_png.py`: `pip install playwright && python3 -m playwright install --with-deps chromium`
+- Playwright + Chromium for `render_png.py` and `to_drawio.py`: `pip install playwright && python3 -m playwright install --with-deps chromium`
 
 ## Workflow
 
@@ -37,6 +37,8 @@ From the user's list of technologies/services, decide:
   - neutral dashed = dev-time / deploy-time relationships (CI, git hooks, IaC deploy)
 
 If the user gave only a flat list of tools, infer sensible groups and flows from what the tools are — only ask when a tool is ambiguous enough that the diagram would be wrong either way.
+
+When the user asks for the architecture of a codebase (or you are working in one), draw what it runs, not what a one-line description implies. Find the services in the dependency manifests (`package.json`, `pyproject.toml`, `go.mod`...), the deploy and infra config (`wrangler.toml`, `vercel.json`, `fly.toml`, `Dockerfile`, `docker-compose.yml`, Terraform, Kubernetes manifests), the CI workflows, and the environment variable names in `.env.example` or the config code (never read the values in `.env`). Every SDK and every service URL or API key is a node to draw or to leave out on purpose; analytics, error tracking, email and feature flags are the ones most often missed. In a monorepo, each app that deploys on its own is its own node. In the reply, list what you found but left out, so the user can ask for it.
 
 ## Step 2 — Icons
 
@@ -124,6 +126,7 @@ Fix and re-render until clean. This loop is cheap; shipping a diagram with overl
 - **HTML** (default): the built file itself. Self-contained, works offline.
 - **PNG**: always produced by screenshotting the built HTML with headless Chromium (`render_png.py`, `--scale 2` for crisp text) — never by drawing a separate image with matplotlib/PIL/standalone SVG rasterizers; the HTML is the single source of truth and the browser's text/SVG rendering is what makes it look right. By default the script emits BOTH themes (`out.png` light + `out-dark.png`) with square corners (radius is stripped for the screenshot only) — deliver both unless the user asked for one; `--single` captures the document as-authored. Target `.canvas` for just the diagram, `--full-page` for the whole page.
 - **TSX**: convert per `references/tsx.md` (self-contained React component, no deps).
+- **draw.io**, when the user wants to edit the diagram by hand: `python3 scripts/to_drawio.py out.html out.drawio`. It reads the built HTML in headless Chromium and keeps the groups, logos, labels and both themes; arrows stay attached, so moving a node in draw.io drags its arrows along. The user opens the file at app.diagrams.net (drag it in, no account needed), in draw.io Desktop or in the VS Code draw.io extension. Only straight path segments (`M`, `L`, `H`, `V`) convert. draw.io can't swap a logo per theme, so where the HTML uses an `lt`/`dk` pair, the light logo gets a white backing in draw.io's dark mode. Don't open the file on app.diagrams.net with browser automation to check it; the Step 5 render of the HTML is the check.
 - **Artifact** (where the environment offers an artifact or page-publishing tool): publish the built HTML with the environment's artifact tool. Everything is already inlined as data URIs, so the artifact's blocked-network sandbox is a non-issue. Prefer this when the user will iterate on the diagram in conversation; pair it with a PNG when they need something to paste elsewhere.
 
 If several formats are requested, build the HTML once and derive the rest from it.
