@@ -1,0 +1,35 @@
+# 地圖前端的路由，與後端的 / 分開，才能單獨設定優先度。
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weamind-web
+  namespace: weamind
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: weamind-https-redirect@kubernetescrd
+    # Traefik 預設讓較長的規則優先，Path(`/map`) 比後端的 PathPrefix(`/`) 短，會被後端搶走。
+    traefik.ingress.kubernetes.io/router.priority: "100"
+spec:
+  tls:
+    - hosts:
+        - k8s.kyomind.tw
+      secretName: k8s-kyomind-tw-tls
+  ingressClassName: traefik
+  rules:
+    - host: k8s.kyomind.tw
+      http:
+        paths:
+          # 以 Exact /map + Prefix /map/ 取代單一 Prefix /map，避免將 /mapfoo 誤配到前端
+          - path: /map
+            pathType: Exact
+            backend:
+              service:
+                name: weamind-web
+                port:
+                  number: 80
+          - path: /map/
+            pathType: Prefix
+            backend:
+              service:
+                name: weamind-web
+                port:
+                  number: 80
