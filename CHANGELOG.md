@@ -10,6 +10,9 @@
 
 ## [Unreleased]
 
+### 入口與流量
+- **公開預報 API 加上總量限流**：WeaMind app 從 `1.4.0` 起提供免登入的 `/weather/forecasts`，與 LINE webhook 共用同一組 Pod。新增 Traefik `rateLimit` Middleware（`manifests/middleware-limit-forecasts.yaml`）與專用的 Ingress（`manifests/ingress-limit-forecasts.yaml`），`/weather` 開頭的路徑平均每秒放行 10 次、短時間約 20 次，超過就在入口層回 `429`，不轉送至應用 Pod；LINE webhook 與其他路徑不受影響。計數不分訪客，全部共用一個額度，分組用入口自己寫入的固定 header，不用訪客能改寫的 `Host`。代價是有人大量請求時，正常使用者也可能暫時拿到 `429`；額度由每個 Traefik 副本各自計算，日後增加副本時要一併調低。
+
 ## [1.2.1] - 2026-12-01
 
 ### 設定

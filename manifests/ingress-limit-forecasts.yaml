@@ -1,0 +1,27 @@
+# 只限制天氣 API。拆成獨立的 Ingress，避免限流套用到 LINE webhook 與其他路徑。
+# 用 /weather 而不是 /weather/forecasts：Traefik 不把 %2F 當成斜線，應用卻會解碼，
+# 寫完整路徑時 /weather%2Fforecasts 會落到沒有限流的主 Ingress。
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weamind-limit-forecasts
+  namespace: weamind
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: weamind-https-redirect@kubernetescrd,weamind-forecasts-bucket@kubernetescrd,weamind-limit-forecasts@kubernetescrd
+spec:
+  tls:
+    - hosts:
+        - k8s.kyomind.tw
+      secretName: k8s-kyomind-tw-tls
+  ingressClassName: traefik
+  rules:
+    - host: k8s.kyomind.tw
+      http:
+        paths:
+          - path: /weather
+            pathType: Prefix
+            backend:
+              service:
+                name: weamind-line-bot
+                port:
+                  number: 80

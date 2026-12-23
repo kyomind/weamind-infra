@@ -1,0 +1,24 @@
+# 公開預報 API 的總量限流：所有訪客共用一個額度，超過就回 429，不轉送到應用 Pod。
+# 兩個 Middleware 要依序套用：先寫入固定的分組 header，再依這個 header 計數。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: forecasts-bucket
+  namespace: weamind
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forecasts-Bucket: all # 覆寫訪客自帶的同名 header，所以無法自己換組來取得新額度
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: limit-forecasts
+  namespace: weamind
+spec:
+  rateLimit:
+    average: 10 # 長期平均每秒 10 次；網頁開一次只發 1 到 2 個請求
+    period: 1s
+    burst: 20 # 短時間內約可連續放行 20 次；閒置後瞬間湧入時可能略多
+    sourceCriterion:
+      requestHeaderName: X-Forecasts-Bucket
