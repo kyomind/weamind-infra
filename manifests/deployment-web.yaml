@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weamind-web
+  namespace: weamind
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: weamind-web
+  template:
+    metadata:
+      labels:
+        app: weamind-web
+    spec:
+      automountServiceAccountToken: false # 靜態前端不呼叫 K8s API，不掛載 SA token
+      nodeSelector:
+        nodepool: worker # 與後端一致，只在 worker 節點排程，避免佔用 control-plane
+      containers:
+        - name: web
+          # 草稿版號：0.1.0 尚未發布，待 kyomind/weamind-web#6 發布後確認實際版號
+          image: ghcr.io/kyomind/weamind-web:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
