@@ -3,9 +3,11 @@
 deploy:
 	kubectl apply -f manifests/
 	kubectl rollout status deployment/weamind -n weamind
+	kubectl rollout status deployment/weamind-web -n weamind
 
 rollout:
 	kubectl rollout status deployment/weamind -n weamind
+	kubectl rollout status deployment/weamind-web -n weamind
 
 rollback:
 	kubectl rollout undo deployment/weamind -n weamind

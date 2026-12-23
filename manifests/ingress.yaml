@@ -16,6 +16,21 @@ spec:
     - host: k8s.kyomind.tw
       http:
         paths:
+          # 以 Exact /map + Prefix /map/ 取代單一 Prefix /map，避免部分 Ingress 實作將 /mapfoo 誤配到前端
+          - path: /map
+            pathType: Exact
+            backend:
+              service:
+                name: weamind-web
+                port:
+                  number: 80
+          - path: /map/
+            pathType: Prefix
+            backend:
+              service:
+                name: weamind-web
+                port:
+                  number: 80
           - path: /
             pathType: Prefix
             backend:

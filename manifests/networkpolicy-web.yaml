@@ -1,0 +1,27 @@
+# 入站只放行 kube-system 的 traefik 連到前端 Pod 的 8080 埠。
+# 出站預設全拒絕：靜態前端不需要連資料庫、Redis、DNS 或外部網路。
+# 只選 app=weamind-web，不影響 weamind 後端 Pod 與 cert-manager solver Pod。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: weamind-web
+  namespace: weamind
+spec:
+  podSelector:
+    matchLabels:
+      app: weamind-web
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []
