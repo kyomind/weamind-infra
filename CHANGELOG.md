@@ -11,6 +11,7 @@
 ## [Unreleased]
 
 ### 工作負載
+- **WeaMind app 映像升至 `1.4.0`**：提供地圖網頁要用的公開預報 API，並修正資料庫連線時區不是 UTC 時，新鮮預報會被判為過期的問題；只更新映像版本，不調整部署設定。
 - **新增網頁前端 `weamind-web` Deployment 與 Service（映像 `0.1.0`）**：將地圖網頁前端獨立成單獨的 `Deployment`（`manifests/deployment-web.yaml`）與 `Service`（`manifests/service-web.yaml`），使用 `app: weamind-web` 與後端 `app: weamind` 隔離，避免被既有的 Service、PDB、ServiceMonitor 與 NetworkPolicy 誤選。容器以非 root 身分監聽 `8080`，設定 `/healthz` 探針與資源上下限，不掛載 ServiceAccount token。採單副本，代價是節點維護期間 `/map` 會短暫中斷，換取小叢集上的低資源占用。
 
 ### 安全
