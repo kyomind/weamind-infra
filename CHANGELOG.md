@@ -11,16 +11,17 @@
 ## [Unreleased]
 
 ### 工作負載
-- **新增網頁前端 `weamind-web` Deployment 與 Service（草稿，映像 `0.1.0` 尚未發布）**：將地圖網頁前端獨立成單獨的 `Deployment`（`manifests/deployment-web.yaml`）與 `Service`（`manifests/service-web.yaml`），使用 `app: weamind-web` 與後端 `app: weamind` 隔離，避免被既有的 Service、PDB、ServiceMonitor 與 NetworkPolicy 誤選。容器以非 root 身分監聽 `8080`，設定 `/healthz` 探針與資源上下限，不掛載 ServiceAccount token。草稿先採單副本，代價是節點維護期間 `/map` 會短暫中斷，換取小叢集上的低資源占用。
-
-### 入口與流量
-- **公開 Ingress 新增 `/map` 與 `/map/` 路由導向 `weamind-web`**：在 `manifests/ingress.yaml` 新增 `Exact /map` 與 `Prefix /map/` 兩條規則導向 `weamind-web:80`，沿用既有 `k8s.kyomind.tw` 網域、憑證與 `https-redirect` Middleware。拆成 `Exact /map` 加 `Prefix /map/` 而不是單一 `Prefix /map`，是為了避免不同 Traefik 版本把 `/mapfoo` 誤導到前端；`/metrics` 封鎖與其餘路徑仍維持原樣。
+- **新增網頁前端 `weamind-web` Deployment 與 Service（映像 `0.1.0`）**：將地圖網頁前端獨立成單獨的 `Deployment`（`manifests/deployment-web.yaml`）與 `Service`（`manifests/service-web.yaml`），使用 `app: weamind-web` 與後端 `app: weamind` 隔離，避免被既有的 Service、PDB、ServiceMonitor 與 NetworkPolicy 誤選。容器以非 root 身分監聽 `8080`，設定 `/healthz` 探針與資源上下限，不掛載 ServiceAccount token。採單副本，代價是節點維護期間 `/map` 會短暫中斷，換取小叢集上的低資源占用。
 
 ### 安全
 - **新增 `weamind-web` NetworkPolicy**：入站只允許 `kube-system` 命名空間的 Traefik 連至 `8080` 埠，出站預設全拒絕（靜態前端不需要外部或內網連線）。代價是若未來前端改為需要伺服器端出站呼叫，須再放行對應規則。
 
 ### 部署
 - **`make deploy` 與 `make rollout` 一併確認 `weamind-web` rollout 狀態**：確保部署指令會等待前後端兩個 Deployment 都完成更新。
+
+### 入口與流量
+- **公開 Ingress 新增 `/map` 與 `/map/` 路由導向 `weamind-web`**：在 `manifests/ingress.yaml` 新增 `Exact /map` 與 `Prefix /map/` 兩條規則導向 `weamind-web:80`，沿用既有 `k8s.kyomind.tw` 網域、憑證與 `https-redirect` Middleware。拆成 `Exact /map` 加 `Prefix /map/` 而不是單一 `Prefix /map`，是為了避免不同 Traefik 版本把 `/mapfoo` 誤導到前端；`/metrics` 封鎖與其餘路徑仍維持原樣。
+- **公開預報 API 加上總量限流**：WeaMind app 從 `1.4.0` 起提供免登入的 `/weather/forecasts`，與 LINE webhook 共用同一組 Pod。新增 Traefik `rateLimit` Middleware（`manifests/middleware-limit-forecasts.yaml`）與專用的 Ingress（`manifests/ingress-limit-forecasts.yaml`），`/weather` 開頭的路徑平均每秒放行 10 次、短時間約 20 次，超過就在入口層回 `429`，不轉送至應用 Pod；LINE webhook 與其他路徑不受影響。計數不分訪客，全部共用一個額度，分組用入口自己寫入的固定 header，不用訪客能改寫的 `Host`。代價是有人大量請求時，正常使用者也可能暫時拿到 `429`；額度由每個 Traefik 副本各自計算，日後增加副本時要一併調低。
 
 ## [1.2.1] - 2026-12-01
 
