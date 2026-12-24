@@ -5,7 +5,7 @@
 ## MEMOS
 
 - **狀態**：已完成並上 `main`（`03c01fb`）。issue [#17](https://github.com/kyomind/weamind-infra/issues/17) 關閉，PR [#18](https://github.com/kyomind/weamind-infra/pull/18) 合併；正向 PR、負例、`main` push 三段驗收都有 run 連結。
-- **一句話**：`.github/workflows/ci.yml` 在 `ubuntu-latest` 的 `Validate` job 跑四段靜態檢查——`terraform fmt -check`、逐模組 `init -backend=false` + `validate`、`manifests/`／`helm/`／`darkmind/` 的 YAML 語法、`.github/prompts/index.md` 同步——不連叢集、不用憑證、`permissions: contents: read`。
+- **一句話**：`.github/workflows/ci.yml` 在 `ubuntu-latest` 的 `Validate` job 跑四段靜態檢查——`terraform fmt -check`、逐模組 `init -backend=false` + `validate`、`manifests/`／`helm/`／`learning/darkmind/` 的 YAML 語法、`.github/prompts/index.md` 同步——不連叢集、不用憑證、`permissions: contents: read`。
 - **待處理**：一件待決。`terraform/gcp-e2-micro-tw/.gitignore` 排除了 `.terraform.lock.hcl`，該模組在 CI 每次解析最新 `google ~> 6.0`，與 `gcp-free-tier-vm` 行為不一致；是否把 lock file 納入 Git 屬 IaC 政策，尚未開票。
 - **接手入口**：CI 契約看本文件〈CI 檢查什麼〉；跨 repo 流程看 `~/Code/Portal/docs/DONE-2026-12-06-github-actions-ci-batch-three.md`。
 
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | Terraform fmt | `terraform fmt -check -recursive terraform/` | 印出未格式化檔名，exit 3 |
 | Terraform validate | 逐 `terraform/*/`：`init -backend=false -input=false`（有 committed lock file 才加 `-lockfile=readonly`）後 `validate -no-color` | 該模組的 provider 或設定錯誤 |
-| YAML syntax | `ruby -rpsych -e '... Psych.parse_stream ...'`（`manifests/`、`helm/`、`darkmind/`） | 語法錯誤含檔名與行號 |
+| YAML syntax | `ruby -rpsych -e '... Psych.parse_stream ...'`（`manifests/`、`helm/`、`learning/darkmind/`） | 語法錯誤含檔名與行號 |
 | Prompt index | `LC_ALL=C make update-prompt-index`，先印 `git diff` 再 `git diff --exit-code` | index 與 prompt `description:` 不同步 |
 
 工具版本：`actions/checkout@v7`、`hashicorp/setup-terraform@v4.0.1`（`terraform_version: "1.15.1"`、`terraform_wrapper: false`）。緩慢但刻意的選擇：不設 provider cache（每次 init 重新下載），不上 tflint／kubeconform／trivy。

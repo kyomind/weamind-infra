@@ -9,8 +9,8 @@
 
 ### Repo 對照文件與觀察點
 
-- 對照 `darkmind/healthy.yaml` 與 `darkmind/scenarios/readiness-fail.yaml` 的 readiness probe path 差異。
-- 對照 `darkmind/README.md` 裡對 `readiness-fail` 的定位：重點不是 container crash，而是 Pod `Running` 但不 `Ready`，並且要把 `Service endpoints` 拉進排查鏈。
+- 對照 `learning/darkmind/healthy.yaml` 與 `learning/darkmind/scenarios/readiness-fail.yaml` 的 readiness probe path 差異。
+- 對照 `learning/darkmind/README.md` 裡對 `readiness-fail` 的定位：重點不是 container crash，而是 Pod `Running` 但不 `Ready`，並且要把 `Service endpoints` 拉進排查鏈。
 
 ### 暫時不在今天展開的點
 

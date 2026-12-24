@@ -46,9 +46,7 @@ This repository covers the runtime infrastructure stack, observability tooling, 
 - `terraform/` — Terraform IaC configurations and notes for GCP VMs
 - `docs/` — Architecture diagrams, implementation records (`DONE-*`), handoffs (`HANDOFF-*`), Wiki output, and historical plans
 - `references/` — Release rules (`release-management.md`), CI-to-K8s flow, and application reference configs
-- `learning/` — Topic preworks (`prework/`) and repo-backed lessons (`lessons/`)
-- `darkmind/` — Standalone Kubernetes troubleshooting lab isolated in the `darkmind` namespace
-- `review/` — Review-mode Q&A notes and rotated archives
+- `learning/` — Topic preworks (`prework/`), repo-backed lessons (`lessons/`), troubleshooting lab (`darkmind/`), and review notes (`review/`)
 - `.github/workflows/` — GitHub Actions workflows (static validation CI, Pages deployment, Release)
 - `Makefile` — Deployment/rollout/rollback entry points (`make deploy`, etc.) and prompt index generation
 - `CHANGELOG.md` — Keep a Changelog record of cluster changes with design rationale and trade-offs

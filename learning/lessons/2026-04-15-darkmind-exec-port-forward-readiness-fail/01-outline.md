@@ -17,9 +17,9 @@
 
 ## 要對照的 repo 檔案
 
-1. `darkmind/README.md`
-2. `darkmind/healthy.yaml`
-3. `darkmind/scenarios/readiness-fail.yaml`
+1. `learning/darkmind/README.md`
+2. `learning/darkmind/healthy.yaml`
+3. `learning/darkmind/scenarios/readiness-fail.yaml`
 4. `.privatedocs/六週版學習計畫.md`
 
 ## 建議學習順序

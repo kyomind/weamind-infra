@@ -16,6 +16,8 @@
 
 - `lessons/`：repo-backed lesson、QA、command drill、report 與 note。
 - `prework/`：外部 AI 預習大綱，以及少數 lesson 後補強 homework。
+- `darkmind/`：在獨立的 `darkmind` namespace 演練 Kubernetes 故障排查。
+- `review/`：複習問答筆記、記錄規則與輪替歸檔。
 
 ## 閱讀入口
 

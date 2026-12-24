@@ -17,10 +17,10 @@
 
 ## 要對照的 repo 檔案
 
-1. `darkmind/README.md`
-2. `darkmind/namespace.yaml`
-3. `darkmind/healthy.yaml`
-4. `darkmind/scenarios/image-pull-error.yaml`
+1. `learning/darkmind/README.md`
+2. `learning/darkmind/namespace.yaml`
+3. `learning/darkmind/healthy.yaml`
+4. `learning/darkmind/scenarios/image-pull-error.yaml`
 5. `.privatedocs/六週版學習計畫.md`
 
 ## 建議學習順序

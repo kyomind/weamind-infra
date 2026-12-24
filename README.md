@@ -46,9 +46,7 @@
 - `terraform/`：GCP VM 的 Terraform IaC 實作與說明
 - `docs/`：架構圖、設計與完成紀錄（`DONE-*`）、交接文件（`HANDOFF-*`）、Wiki 產物與歷史計畫
 - `references/`：發版規則（`release-management.md`）、CI-to-K8s 流程與應用端設定參考
-- `learning/`：主題外部預習（`prework/`）與 repo-backed 學習紀錄（`lessons/`）
-- `darkmind/`：獨立於 `darkmind` namespace 的 Kubernetes 故障排查練習場
-- `review/`：複習模式問答筆記與輪替歸檔
+- `learning/`：主題預習（`prework/`）、課程紀錄（`lessons/`）、故障排查演練（`darkmind/`）與複習筆記（`review/`）
 - `.github/workflows/`：GitHub Actions workflow（CI、Pages 部署、Release）
 - `Makefile`：部署、rollout、rollback 入口（`make deploy` 等）與 prompt 索引產生
 - `CHANGELOG.md`：以 Keep a Changelog 格式記錄每次叢集變更、理由與取捨
@@ -57,7 +55,7 @@ AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)；可重用的任務提
 
 ## 靜態驗證 CI
 
-`.github/workflows/ci.yml` 在每個 PR 與推上 `main` 時跑 `Validate` job，只做靜態檢查、不連叢集也不用憑證：Terraform 格式與逐模組 `validate`、`manifests/`／`helm/`／`darkmind/` 的 YAML 語法、以及 `.github/prompts/index.md` 是否與各 prompt 的 `description:` 同步。各檢查的實際指令以 workflow 為單一維護來源。
+`.github/workflows/ci.yml` 在每個 PR 與推上 `main` 時跑 `Validate` job，只做靜態檢查、不連叢集也不用憑證：Terraform 格式與逐模組 `validate`、`manifests/`／`helm/`／`learning/darkmind/` 的 YAML 語法、以及 `.github/prompts/index.md` 是否與各 prompt 的 `description:` 同步。各檢查的實際指令以 workflow 為單一維護來源。
 
 `pages.yml`（架構圖與 Wiki 發布）與 `release.yml`（`v*` tag 發版）是另外兩條互不相關的 workflow。
 

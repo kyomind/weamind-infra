@@ -34,7 +34,7 @@ Avoid adding scenarios only because they are possible. Add a scenario only when 
 ## Directory Layout
 
 ```text
-darkmind/
+learning/darkmind/
   README.md
   namespace.yaml
   healthy.yaml
@@ -61,13 +61,13 @@ darkmind/
 Create the namespace first:
 
 ```bash
-kubectl apply -f darkmind/namespace.yaml
+kubectl apply -f learning/darkmind/namespace.yaml
 ```
 
 Apply the healthy baseline:
 
 ```bash
-kubectl apply -f darkmind/healthy.yaml
+kubectl apply -f learning/darkmind/healthy.yaml
 ```
 
 Inspect the baseline:
@@ -91,7 +91,7 @@ Apply one broken scenario at a time when possible. This keeps the output short a
 Image pull failure:
 
 ```bash
-kubectl apply -f darkmind/scenarios/image-pull-error.yaml
+kubectl apply -f learning/darkmind/scenarios/image-pull-error.yaml
 kubectl get pods -n darkmind
 kubectl describe pod -n darkmind -l app=darkmind-image-pull-error
 kubectl get events -n darkmind --sort-by=.lastTimestamp
@@ -100,7 +100,7 @@ kubectl get events -n darkmind --sort-by=.lastTimestamp
 Crash loop:
 
 ```bash
-kubectl apply -f darkmind/scenarios/crash-loop.yaml
+kubectl apply -f learning/darkmind/scenarios/crash-loop.yaml
 kubectl get pods -n darkmind
 kubectl logs -n darkmind -l app=darkmind-crash-loop
 kubectl logs -n darkmind -l app=darkmind-crash-loop --previous
@@ -109,7 +109,7 @@ kubectl logs -n darkmind -l app=darkmind-crash-loop --previous
 Readiness failure:
 
 ```bash
-kubectl apply -f darkmind/scenarios/readiness-fail.yaml
+kubectl apply -f learning/darkmind/scenarios/readiness-fail.yaml
 kubectl get pods -n darkmind
 kubectl describe pod -n darkmind -l app=darkmind-readiness-fail
 kubectl get endpoints -n darkmind darkmind-readiness-fail
@@ -118,9 +118,9 @@ kubectl get endpoints -n darkmind darkmind-readiness-fail
 Bad rollout:
 
 ```bash
-kubectl apply -f darkmind/scenarios/bad-rollout-01-good.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-01-good.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=60s
-kubectl apply -f darkmind/scenarios/bad-rollout-02-bad.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-02-bad.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=30s
 kubectl rollout history deploy/darkmind-rollout -n darkmind
 kubectl rollout undo deploy/darkmind-rollout -n darkmind

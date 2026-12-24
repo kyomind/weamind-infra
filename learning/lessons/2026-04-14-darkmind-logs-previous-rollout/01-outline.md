@@ -17,10 +17,10 @@
 
 ## 要對照的 repo 檔案
 
-1. `darkmind/README.md`
-2. `darkmind/scenarios/crash-loop.yaml`
-3. `darkmind/scenarios/bad-rollout-01-good.yaml`
-4. `darkmind/scenarios/bad-rollout-02-bad.yaml`
+1. `learning/darkmind/README.md`
+2. `learning/darkmind/scenarios/crash-loop.yaml`
+3. `learning/darkmind/scenarios/bad-rollout-01-good.yaml`
+4. `learning/darkmind/scenarios/bad-rollout-02-bad.yaml`
 5. `.privatedocs/六週版學習計畫.md`
 
 ## 建議學習順序

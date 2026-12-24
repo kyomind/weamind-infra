@@ -29,11 +29,11 @@
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/namespace.yaml
-kubectl apply -f darkmind/healthy.yaml
+kubectl apply -f learning/darkmind/namespace.yaml
+kubectl apply -f learning/darkmind/healthy.yaml
 kubectl get pods,svc,endpoints -n darkmind
 
-kubectl apply -f darkmind/scenarios/readiness-fail.yaml
+kubectl apply -f learning/darkmind/scenarios/readiness-fail.yaml
 
 kubectl exec -it -n darkmind deploy/darkmind-healthy -- sh
 ```
@@ -215,7 +215,7 @@ Accept-Ranges: bytes
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/readiness-fail.yaml
+kubectl apply -f learning/darkmind/scenarios/readiness-fail.yaml
 kubectl get pods,endpoints -n darkmind
 
 kubectl rollout undo deploy/darkmind-readiness-fail -n darkmind
@@ -226,7 +226,7 @@ kubectl exec -it -n darkmind deploy/darkmind-readiness-fail -- sh
 ### 指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/readiness-fail.yaml
+kubectl apply -f learning/darkmind/scenarios/readiness-fail.yaml
 kubectl get pods,endpoints -n darkmind
 ```
 
@@ -330,7 +330,7 @@ darkmind-readiness-fail               5m42s
 - `kubectl get po,svc,endpoints -n darkmind` 幫我建立 healthy baseline：確認 Pod 已 Ready，而且 Service 後面真的有可送流量的後端。
 - `kubectl exec ... -- sh` 加上 container 內 `wget http://127.0.0.1/`，幫我確認 container 內部服務本身是否有正常回應。
 - `kubectl port-forward ...` 加上本機 `curl`，幫我驗證 debug 用的本機 tunnel 是否能打到叢集內 Service，但這不等於正式外部流量已驗證完成。
-- `kubectl apply -f darkmind/scenarios/readiness-fail.yaml` 加上 `kubectl get pods,endpoints -n darkmind`，幫我確認壞情境是否已形成：Pod 可能仍在 `Running`，但 `endpoints` 已經是空的。
+- `kubectl apply -f learning/darkmind/scenarios/readiness-fail.yaml` 加上 `kubectl get pods,endpoints -n darkmind`，幫我確認壞情境是否已形成：Pod 可能仍在 `Running`，但 `endpoints` 已經是空的。
 - `kubectl exec ...` 加上 `kubectl get endpoints ...`，幫我把最後的邊界釘死：container 可互動，不等於 Service 會送流量給它。
 
 ### 練習後還不順手的地方

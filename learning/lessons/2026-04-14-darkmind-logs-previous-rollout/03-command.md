@@ -29,11 +29,11 @@
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/namespace.yaml
-kubectl apply -f darkmind/healthy.yaml
+kubectl apply -f learning/darkmind/namespace.yaml
+kubectl apply -f learning/darkmind/healthy.yaml
 kubectl get pods -n darkmind
 
-kubectl apply -f darkmind/scenarios/crash-loop.yaml
+kubectl apply -f learning/darkmind/scenarios/crash-loop.yaml
 
 kubectl logs -n darkmind -l app=darkmind-crash-loop
 ```
@@ -41,8 +41,8 @@ kubectl logs -n darkmind -l app=darkmind-crash-loop
 ### 指令
 
 ```bash
-kubectl apply -f darkmind/namespace.yaml
-kubectl apply -f darkmind/healthy.yaml
+kubectl apply -f learning/darkmind/namespace.yaml
+kubectl apply -f learning/darkmind/healthy.yaml
 kubectl get pods -n darkmind
 kubectl get pods -n darkmind
 ```
@@ -91,7 +91,7 @@ darkmind-healthy-85c6dcf689-zth8m   1/1     Running   0          19s
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/crash-loop.yaml
+kubectl apply -f learning/darkmind/scenarios/crash-loop.yaml
 kubectl get pods -n darkmind
 
 kubectl describe pod -n darkmind -l app=darkmind-healthy
@@ -103,7 +103,7 @@ kubectl rollout history deploy/darkmind-rollout -n darkmind
 
 ```bash
 kubectl get pods -n darkmind
-kubectl apply -f darkmind/scenarios/crash-loop.yaml
+kubectl apply -f learning/darkmind/scenarios/crash-loop.yaml
 kubectl get pods -n darkmind
 ```
 
@@ -182,7 +182,7 @@ darkmind-healthy-85c6dcf689-zth8m     1/1     Running            0              
 ### AI 判讀與修正
 
 - 這個選擇是對的。當上一輪已經明確看到 `CrashLoopBackOff` 與 `RESTARTS` 增加時，`kubectl logs` 是今天最直接的下一步，因為它開始回答「**container 自己到底輸出了什麼**」，而不是只停在 Kubernetes 狀態摘要。
-- 這份輸出也很適合對照 `darkmind/scenarios/crash-loop.yaml`：你看到的 `darkmind crash-loop scenario: container will exit now`，正好就是 YAML 裡刻意設計的輸出，代表這顆 container 確實有啟動、印出訊息、然後退出。這進一步支持我們對 `CrashLoopBackOff` 的判讀：問題不是 image pull，也不是 container 根本沒跑起來，而是 **它有跑，但很快結束**。
+- 這份輸出也很適合對照 `learning/darkmind/scenarios/crash-loop.yaml`：你看到的 `darkmind crash-loop scenario: container will exit now`，正好就是 YAML 裡刻意設計的輸出，代表這顆 container 確實有啟動、印出訊息、然後退出。這進一步支持我們對 `CrashLoopBackOff` 的判讀：問題不是 image pull，也不是 container 根本沒跑起來，而是 **它有跑，但很快結束**。
 - 你補的第二次 `get pods` 也很有價值，因為 `RESTARTS=6` 代表 kubelet 還在持續嘗試重啟。這時 `kubectl logs` 通常還看得到最新那一輪或當前 container instance 的輸出，但如果你真正要抓「上一輪怎麼死的」，下一步會更適合看 `kubectl logs --previous`。
 
 ### 一句話收斂
@@ -265,7 +265,7 @@ darkmind crash-loop scenario: container will exit now
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/bad-rollout-01-good.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-01-good.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=60s
 
 kubectl logs -n darkmind -l app=darkmind-healthy
@@ -276,7 +276,7 @@ kubectl delete namespace darkmind
 ### 指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/bad-rollout-01-good.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-01-good.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=60s
 ```
 
@@ -322,7 +322,7 @@ deployment "darkmind-rollout" successfully rolled out
 ### 三個可選指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/bad-rollout-02-bad.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-02-bad.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=30s
 kubectl rollout history deploy/darkmind-rollout -n darkmind
 kubectl rollout undo deploy/darkmind-rollout -n darkmind
@@ -335,7 +335,7 @@ kubectl port-forward -n darkmind svc/darkmind-rollout 8080:80
 ### 指令
 
 ```bash
-kubectl apply -f darkmind/scenarios/bad-rollout-02-bad.yaml
+kubectl apply -f learning/darkmind/scenarios/bad-rollout-02-bad.yaml
 kubectl rollout status deploy/darkmind-rollout -n darkmind --timeout=30s
 kubectl rollout history deploy/darkmind-rollout -n darkmind
 kubectl rollout undo deploy/darkmind-rollout -n darkmind

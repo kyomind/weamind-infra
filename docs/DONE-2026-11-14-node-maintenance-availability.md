@@ -145,7 +145,7 @@ spread 只在排程當下檢查，事後不會修正，所以結果只是換一�
 2. **Traefik 與 CoreDNS 要不要改成兩個副本。** 它們才是入口路徑上的單點；WeaMind 分散之後，Traefik 所在的節點重開仍會讓流量中斷到它在別台起來。Traefik 在 K3s 要用 `HelmChartConfig` 覆寫。如果計畫內維護可以接受短暫中斷，就不必做。
 3. **單一 uvicorn worker 要定案還是改回多 worker。** **已決定（Kyo，2026-11-14）：定案為每個 Pod 一個 worker。** 理由：
    - 擴展靠副本數，在叢集層級處理，不在容器內再疊一層 process manager。目前副本數固定為 2，沒有 HPA。
-   - 多 worker 時每個行程各有自己的 in-memory counter，Prometheus 每次 scrape 打到不同 worker，`increase()` 會把跳動誤判成 counter reset（見 `review/notes-04.md`）。
+   - 多 worker 時每個行程各有自己的 in-memory counter，Prometheus 每次 scrape 打到不同 worker，`increase()` 會把跳動誤判成 counter reset（見 `learning/review/notes-04.md`）。
    - requests、limits、探針、PDB 與 topology spread 都以 Pod 為單位，一個 Pod 一個行程時這些設定描述的才是同一個東西。
 
    `manifests/deployment.yaml` 的註解原本寫「Step 3 診斷：先用單 worker 驗證」，已改成設計理由；`--workers` 的值沒變，沒有觸發 rollout。這個決定沒有寫進 `CHANGELOG.md`：叢集狀態沒變，`1.0.0` 基準當初刪掉的那一項也沒有補回。

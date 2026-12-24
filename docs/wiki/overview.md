@@ -118,9 +118,9 @@ kubectl rollout status deployment/weamind -n weamind
 
 ## Darkmind 故障演練
 
-`darkmind/` 是獨立的 Kubernetes 故障排除練習，不連接正式 WeaMind、LINE webhook 或資料服務。其 `darkmind` Namespace 與正式應用分開。基準資源 `darkmind/healthy.yaml` 建立一個使用 `nginx:1.27-alpine` 的單副本 Deployment，以及以 `app: darkmind-healthy` 選取 Pod 的 ClusterIP Service；兩種 probe 均檢查 `/`。
+`learning/darkmind/` 是獨立的 Kubernetes 故障排除練習，不連接正式 WeaMind、LINE webhook 或資料服務。其 `darkmind` Namespace 與正式應用分開。基準資源 `learning/darkmind/healthy.yaml` 建立一個使用 `nginx:1.27-alpine` 的單副本 Deployment，以及以 `app: darkmind-healthy` 選取 Pod 的 ClusterIP Service；兩種 probe 均檢查 `/`。
 
-`darkmind/scenarios/` 提供映像檔拉取失敗、容器反覆退出、readiness 失敗及 rollout 卡住等練習。建立順序、各情境操作與清理方式見 `darkmind/README.md`；這些資源不包含在 `make deploy` 的 `manifests/` 套用範圍中。
+`learning/darkmind/scenarios/` 提供映像檔拉取失敗、容器反覆退出、readiness 失敗及 rollout 卡住等練習。建立順序、各情境操作與清理方式見 `learning/darkmind/README.md`；這些資源不包含在 `make deploy` 的 `manifests/` 套用範圍中。
 
 ## 應用容器與工作流程參考
 
@@ -153,6 +153,6 @@ flowchart LR
 - `README.md`：整體架構、部署概覽與設計取捨。
 - `docs/WeaMind Infra核心架構.md`：混合架構與網路責任。
 - `PROGRESS.md`：實作進度與故障紀錄。
-- `darkmind/README.md`：演練情境與指令。
+- `learning/darkmind/README.md`：演練情境與指令。
 - `terraform/README.md`：Terraform 資產範圍。
 - [WeaMind 應用儲存庫](https://github.com/kyomind/weamind)：應用程式與其業務邏輯。

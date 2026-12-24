@@ -33,7 +33,7 @@ jobs:
             terraform -chdir="$dir" validate -no-color
           done
       - name: YAML syntax
-        run: ruby -rpsych -e 'Dir.glob("{manifests,helm,darkmind}/**/*.yaml").each { |f| Psych.parse_stream(File.read(f)) }'
+        run: ruby -rpsych -e 'Dir.glob("{manifests,helm,learning/darkmind}/**/*.yaml").each { |f| Psych.parse_stream(File.read(f)) }'
       - name: Prompt index is up to date
         env:
           LC_ALL: C

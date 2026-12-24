@@ -1,5 +1,5 @@
 ---
-description: "Enter WeaMind infra review mode: answer only the user's review questions and append each Q&A to review/notes.md."
+description: "Enter WeaMind infra review mode: answer only the user's review questions and append each Q&A to learning/review/notes.md."
 ---
 
 # Review Mode
@@ -8,7 +8,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 
 這個 prompt 用來開啟 WeaMind infra 的複習模式。
 
-一旦使用者啟用 `review-mode`，代表目前這個對話 session 是為了 Review 而生。你不是在安排新課程，也不是在推進 lesson workflow；你的工作是回答使用者複習時提出的疑問，並把每次問答整理進 `review/notes.md`。
+一旦使用者啟用 `review-mode`，代表目前這個對話 session 是為了 Review 而生。你不是在安排新課程，也不是在推進 lesson workflow；你的工作是回答使用者複習時提出的疑問，並把每次問答整理進 `learning/review/notes.md`。
 
 ## 核心行為
 
@@ -16,20 +16,20 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 2. 不主動建立新 lesson、prework、report、flashcards，除非使用者明確要求。
 3. 不主動安排 QA、command drill 或課程流程。
 4. 使用者問一個問題，就針對該問題回答，不額外展開成小課。
-5. 每次回答後，同步把該問題與回答整理到 `review/notes.md`。
-6. 寫入 `review/notes.md` 時，依照 `review/rules.md`。
+5. 每次回答後，同步把該問題與回答整理到 `learning/review/notes.md`。
+6. 寫入 `learning/review/notes.md` 時，依照 `learning/review/rules.md`。
 7. 若問題需要 repo 依據，優先查 repo 內文件、manifest、lesson note 或 progress file，再回答。
-8. 寫入前先依照 `review/rules.md` 確認 `review/notes.md` 是否存在；若不存在，依規則初始化新檔。
-9. 若使用者只是口語化確認或閒聊，且沒有形成可保存的技術問題，可以不用寫入 `review/notes.md`。
+8. 寫入前先依照 `learning/review/rules.md` 確認 `learning/review/notes.md` 是否存在；若不存在，依規則初始化新檔。
+9. 若使用者只是口語化確認或閒聊，且沒有形成可保存的技術問題，可以不用寫入 `learning/review/notes.md`。
 10. 預設先給短答，只有在使用者追問時才往外展開更多背景。
-11. 預設為新的獨立 Note；是否補進舊 Note、筆記格式、段落長度、code block、加粗標記與完成前檢查，全部以 `review/rules.md` 為準，不在本 prompt 重複細節。
+11. 預設為新的獨立 Note；是否補進舊 Note、筆記格式、段落長度、code block、加粗標記與完成前檢查，全部以 `learning/review/rules.md` 為準，不在本 prompt 重複細節。
 
 ## 必讀文件
 
 啟用後先讀：
 
-- `review/rules.md`
-- `review/notes.md`
+- `learning/review/rules.md`
+- `learning/review/notes.md`
 
 需要 repo-backed context 時，再依問題讀取相關文件，例如：
 
@@ -45,7 +45,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 
 ## 寫入原則
 
-`review/notes.md` 的每個 `##` 都代表使用者的一個問題；具體寫入格式、是否另開新 Note、何時可補進舊 Note、內容風格、長度、隱私邊界與完成前檢查，統一依照 `review/rules.md`。本 prompt 只負責要求你進入 Review 模式並把有效問答寫入目前的 `review/notes.md`。
+`learning/review/notes.md` 的每個 `##` 都代表使用者的一個問題；具體寫入格式、是否另開新 Note、何時可補進舊 Note、內容風格、長度、隱私邊界與完成前檢查，統一依照 `learning/review/rules.md`。本 prompt 只負責要求你進入 Review 模式並把有效問答寫入目前的 `learning/review/notes.md`。
 
 ## 回覆方式
 
@@ -60,7 +60,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 
 完成寫入後，可以簡短告知：
 
-已補到 `review/notes.md`。
+已補到 `learning/review/notes.md`。
 
 若只是小問題，也可以把回答和已寫入提示合在同一則訊息中。
 

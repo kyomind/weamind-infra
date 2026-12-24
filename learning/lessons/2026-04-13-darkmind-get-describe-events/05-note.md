@@ -9,9 +9,9 @@
 
 ### Repo 對照文件與觀察點
 
-- `darkmind/README.md`：確認 Day 1 的操作目標與經典場景邊界。
-- `darkmind/healthy.yaml`：建立健康基準，知道正常狀態長什麼樣。
-- `darkmind/scenarios/image-pull-error.yaml`：對照 image tag 故意不存在時，Kubernetes 會給什麼訊號。
+- `learning/darkmind/README.md`：確認 Day 1 的操作目標與經典場景邊界。
+- `learning/darkmind/healthy.yaml`：建立健康基準，知道正常狀態長什麼樣。
+- `learning/darkmind/scenarios/image-pull-error.yaml`：對照 image tag 故意不存在時，Kubernetes 會給什麼訊號。
 
 ### 暫時不在今天展開的點
 
@@ -41,8 +41,8 @@
 
 ### 同一份 YAML 放多個 resource
 
-- 像 `darkmind/healthy.yaml` 這樣把 `Deployment` 和 `Service` 放在同一份檔案裡是完全合法的，只要用 `---` 把多個 YAML document 分開即可。
-- Kubernetes 會把同一份檔案中的每個 document 視為獨立 resource 來套用，因此 `kubectl apply -f darkmind/healthy.yaml` 會一次建立兩個物件。
+- 像 `learning/darkmind/healthy.yaml` 這樣把 `Deployment` 和 `Service` 放在同一份檔案裡是完全合法的，只要用 `---` 把多個 YAML document 分開即可。
+- Kubernetes 會把同一份檔案中的每個 document 視為獨立 resource 來套用，因此 `kubectl apply -f learning/darkmind/healthy.yaml` 會一次建立兩個物件。
 - 這種寫法很常用在彼此高度相關、通常一起建立與刪除的資源上；例如同一個練習情境中的 `Deployment` 加 `Service`。
 
 ### Darkmind 裡的 labels 在做什麼

@@ -144,7 +144,7 @@ EndpointSlice C: 約 50 個 endpoints
 
 ## 如果 Endpoints 查出來是空的，能不能直接判斷 Service 接不到 Pod？
 
-可以先下結論：**就這個 Service 目前的導流狀態來說，它後面沒有可用的 Pod endpoints，所以它現在無法把流量轉送到 Pod。** 這個判斷在 WeaMind 的情境裡是成立的，因為 [manifests/service.yaml](manifests/service.yaml) 的 `weamind-line-bot` Service 是靠 `selector: app: weamind` 去選 Pod，而 [manifests/deployment.yaml](manifests/deployment.yaml) 的 Pod 也確實帶有 `app: weamind`。
+可以先下結論：**就這個 Service 目前的導流狀態來說，它後面沒有可用的 Pod endpoints，所以它現在無法把流量轉送到 Pod。** 這個判斷在 WeaMind 的情境裡是成立的，因為 [manifests/service.yaml](../../manifests/service.yaml) 的 `weamind-line-bot` Service 是靠 `selector: app: weamind` 去選 Pod，而 [manifests/deployment.yaml](../../manifests/deployment.yaml) 的 Pod 也確實帶有 `app: weamind`。
 
 但更精準地說，**空 Endpoints 不等於「叢集裡完全沒有 Pod」**，而是等於「這個 Service 目前沒有可導流的後端」。常見原因有幾種：
 1. Pod 根本沒起來
@@ -254,7 +254,7 @@ ReplicaSet 不直接處理容器 crash；它處理的是 **Pod 數量與歸屬**
 
 這也是最容易混淆的地方。比如一個 Pod 裡的 app 一直 crash，若 Pod 物件本身還在，那常常只是 Kubelet 一直重啟容器，ReplicaSet 不一定會立刻多生一個新 Pod。你可能會看到的是一個**還活著但不健康的 Pod**，狀態變成 `CrashLoopBackOff`，而不是自動冒出另一個替身。
 
-把這件事跟 WeaMind 現在的 Deployment 連起來看，因為 [manifests/deployment.yaml](manifests/deployment.yaml) 有 `livenessProbe` 和 `readinessProbe`：
+把這件事跟 WeaMind 現在的 Deployment 連起來看，因為 [manifests/deployment.yaml](../../manifests/deployment.yaml) 有 `livenessProbe` 和 `readinessProbe`：
 
 - 如果 app 卡死、health check 過不了，Kubelet 可能先依 liveness probe 把容器殺掉再重啟
 - 如果 Pod 雖然還活著但 readiness 沒過，它可能先從 Service 後端清單拿掉，但 **不代表 ReplicaSet 一定會立刻補一個新的 Pod**
@@ -290,7 +290,7 @@ ReplicaSet 不直接處理容器 crash；它處理的是 **Pod 數量與歸屬**
 
 因此，Deployment、StatefulSet、DaemonSet 比較好的理解不是 workload 本體，而是「**它們是拿來管理不同類型 workload 的控制器**」。真正被跑起來的執行單位仍然是 Pod，但 Kubernetes 更在意的是**這個 workload 能不能持續維持期望狀態**。
 
-放回 WeaMind，line-bot 就是最典型的 workload。[manifests/deployment.yaml](manifests/deployment.yaml) 不是在保護某一顆固定 Pod，而是在宣告這個服務要持續存在、維持副本數、能更新、能被 Service 接流量。這就是 workload 思維，也就是「**顧好這個服務整體有沒有持續可用**」。
+放回 WeaMind，line-bot 就是最典型的 workload。[manifests/deployment.yaml](../../manifests/deployment.yaml) 不是在保護某一顆固定 Pod，而是在宣告這個服務要持續存在、維持副本數、能更新、能被 Service 接流量。這就是 workload 思維，也就是「**顧好這個服務整體有沒有持續可用**」。
 
 例子可以這樣記：line-bot 是由 Deployment 管理的 workload；Traefik 也是 workload，只是它負責入口流量；PostgreSQL、Redis 也可以算 workload，但更偏 stateful，因此 WeaMind 目前仍留在 VM 端。
 
@@ -549,7 +549,7 @@ nodeSelector:
 
 先講結論：**`darkmind` 這份 YAML 沒有強制 Pod 一定去 worker。**
 
-我看了 `darkmind/healthy.yaml`，裡面沒有 `nodeSelector`、`affinity`、`tolerations` 或 `nodeName`。所以你現在看到 Pod 在 worker，比較只能解讀成「目前的排程結果」，不能直接解讀成「YAML 有規則限制」。
+我看了 `learning/darkmind/healthy.yaml`，裡面沒有 `nodeSelector`、`affinity`、`tolerations` 或 `nodeName`。所以你現在看到 Pod 在 worker，比較只能解讀成「目前的排程結果」，不能直接解讀成「YAML 有規則限制」。
 
 這題最重要的邊界是：**Pod 在哪個 node 上，是觀察結果；為什麼會去那裡，才是排程規則。** 如果沒有再查 node 端條件，例如 taint、cordon、資源狀態，就不能只靠 `get pods -o wide` 反推原因。
 

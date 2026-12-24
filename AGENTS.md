@@ -61,7 +61,7 @@ Start from `learning/AGENTS.md` when Kyo requests a lesson (`QA`, `command` dril
 
 ### Record File Style
 
-- Inside record-style markdown files, when referring to repo files in prose, prefer inline code paths such as `darkmind/scenarios/bad-rollout-01-good.yaml` instead of Markdown links.
+- Inside record-style markdown files, when referring to repo files in prose, prefer inline code paths such as `learning/darkmind/scenarios/bad-rollout-01-good.yaml` instead of Markdown links.
 - This applies to lesson notes, session notes, progress logs, implementation notes, and similar internal records.
 - These files are read primarily as study/debug notes inside the editor; inline paths keep them easy to scan.
 

@@ -65,7 +65,7 @@ Useful context sources:
 - CKA notes or questions explicitly provided by the user for exam wording, traps, and YAML examples
 - `learning/lessons/` for related completed lessons, especially `04-report.md` or `05-note.md`
 - `docs/`, `manifests/`, `references/`, and `.env.example` when the topic touches actual repo architecture or configuration boundaries
-- `review/notes.md` when the topic looks like a recurring review question
+- `learning/review/notes.md` when the topic looks like a recurring review question
 
 Do not read full phase plans unless the user asks to reconnect the topic to formal learning progress. For ordinary concept-gap prework, the current phase is background, not the driver.
 

@@ -1,40 +1,40 @@
 ---
-description: "Rotate review/notes.md into the next numbered notes-XX.md archive, back up to raw/, add a rotation date, reset notes.md to the review template, and verify the result."
+description: "Rotate learning/review/notes.md into the next numbered notes-XX.md archive, back up to raw/, add a rotation date, reset notes.md to the review template, and verify the result."
 ---
 
 # Rotate Review Notes
 
 ## 任務目標
 
-把目前的 `review/notes.md` 封存成下一個序號的 `review/notes-XX.md`，同時備份一份到 `review/raw/`，在封存檔加入本次整理日期，然後把 `review/notes.md` 重設成 `review/rules.md` 定義的初始化模板。
+把目前的 `learning/review/notes.md` 封存成下一個序號的 `learning/review/notes-XX.md`，同時備份一份到 `learning/review/raw/`，在封存檔加入本次整理日期，然後把 `learning/review/notes.md` 重設成 `learning/review/rules.md` 定義的初始化模板。
 
-`review/raw/` 保留原始版本，`review/notes-XX.md` 可以之後精簡。
+`learning/review/raw/` 保留原始版本，`learning/review/notes-XX.md` 可以之後精簡。
 
 這個 prompt 只處理 review notes rotate，不負責回答複習問題，也不負責整理內容。
 
 ## 核心規則
 
 1. 使用 zh-TW。
-2. 處理範圍：`review/notes.md`、`review/notes-XX.md`、`review/raw/notes-XX.md`。
+2. 處理範圍：`learning/review/notes.md`、`learning/review/notes-XX.md`、`learning/review/raw/notes-XX.md`。
 3. 新檔案序號一律用兩位數：
    - 若目前沒有 `notes-XX.md`，從 `01` 開始
    - 若已有舊檔，使用目前最大序號加 `1`
 4. 先複製，再修改封存檔；不要先清空 `notes.md`。
 5. 實際檔案操作優先使用 shell 層級的檔案指令，例如 `cp`、`mv`、`rm -f`；不要用重新生成全文內容的方式模擬複製。
-6. 複製到 `review/raw/` 時保留原樣，不加日期行。
+6. 複製到 `learning/review/raw/` 時保留原樣，不加日期行。
 7. 封存檔的第三行必須加入：
    - `整理日期：YYYY-MM-DD`
-8. `review/notes.md` 重設後，內容必須回到 `review/rules.md` 定義的初始化模板。
+8. `learning/review/notes.md` 重設後，內容必須回到 `learning/review/rules.md` 定義的初始化模板。
 9. 完成前一定要做檢查；若檢查失敗，直接停止並說明失敗點。
 
 ## 輸入與前提
 
 執行前先確認：
 
-1. `review/notes.md` 存在
-2. `review/` 目錄存在
-3. `review/raw/` 目錄存在；若不存在，建立它
-4. `review/notes.md` 第一行是 H1
+1. `learning/review/notes.md` 存在
+2. `learning/review/` 目錄存在
+3. `learning/review/raw/` 目錄存在；若不存在，建立它
+4. `learning/review/notes.md` 第一行是 H1
 
 若 1、2、4 不成立，停止並回報原因，不要繼續。
 
@@ -42,9 +42,9 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 遇到下面情況直接停止：
 
-1. `review/notes.md` 不存在
-2. `review/` 不存在
-3. `review/notes.md` 是空檔
+1. `learning/review/notes.md` 不存在
+2. `learning/review/` 不存在
+3. `learning/review/notes.md` 是空檔
 4. 無法判斷第一行 H1
 5. 無法安全判斷下一個序號
 6. 複製後內容與原檔不一致
@@ -54,7 +54,7 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 ### 步驟 1：確認來源檔
 
-讀取 `review/notes.md`，記住：
+讀取 `learning/review/notes.md`，記住：
 
 1. 第一行 H1 內容
 2. 原始全文內容
@@ -63,35 +63,35 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 ### 步驟 2：決定下一個封存檔名
 
-只搜尋 `review/` 目錄下符合 `notes-XX.md` 的檔案。
+只搜尋 `learning/review/` 目錄下符合 `notes-XX.md` 的檔案。
 
 規則：
 
 1. 只接受兩位數序號
 2. 找出目前最大值
 3. 下一個檔名使用最大值加 `1`
-4. 若完全沒有舊檔，使用 `review/notes-01.md`
+4. 若完全沒有舊檔，使用 `learning/review/notes-01.md`
 
 ### 步驟 3：複製 `notes.md` 到封存檔與備份
 
 這一步應以檔案層級複製完成，優先使用 shell 指令，例如 `cp`。不要把來源內容讀出後再用新文字重建成目標檔。
 
-把 `review/notes.md` 原樣複製成：
+把 `learning/review/notes.md` 原樣複製成：
 
-1. `review/notes-XX.md`（主封存檔，之後會加日期）
-2. `review/raw/notes-XX.md`（原始備份，不加日期）
+1. `learning/review/notes-XX.md`（主封存檔，之後會加日期）
+2. `learning/review/raw/notes-XX.md`（原始備份，不加日期）
 
 複製後立刻檢查：
 
 1. 兩個新檔都存在
-2. 在加入日期前，兩個新檔內容都和原始 `review/notes.md` 完全一致
+2. 在加入日期前，兩個新檔內容都和原始 `learning/review/notes.md` 完全一致
 3. 新檔第一行 H1 與原檔相同
 
 若不一致，停止。
 
 ### 步驟 4：在封存檔加入整理日期
 
-只修改新的 `review/notes-XX.md`。
+只修改新的 `learning/review/notes-XX.md`。
 
 插入規則：
 
@@ -103,9 +103,9 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 日期使用執行當天的本地日期。
 
-### 步驟 5：重設 `review/notes.md`
+### 步驟 5：重設 `learning/review/notes.md`
 
-把 `review/notes.md` 重設成下面這個初始化模板：
+把 `learning/review/notes.md` 重設成下面這個初始化模板：
 
 ```md
 # Lesson 複習筆記
@@ -123,12 +123,12 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 至少確認下面幾件事：
 
-1. `review/notes-XX.md` 已建立
-2. `review/notes-XX.md` 第一行仍是原本 H1
-3. `review/notes-XX.md` 第三行是 `整理日期：YYYY-MM-DD`
-4. `review/notes-XX.md` 其餘內容仍保留原始筆記
-5. `review/raw/notes-XX.md` 已建立，內容為原始版本（無日期行）
-6. `review/notes.md` 已回到初始化模板
+1. `learning/review/notes-XX.md` 已建立
+2. `learning/review/notes-XX.md` 第一行仍是原本 H1
+3. `learning/review/notes-XX.md` 第三行是 `整理日期：YYYY-MM-DD`
+4. `learning/review/notes-XX.md` 其餘內容仍保留原始筆記
+5. `learning/review/raw/notes-XX.md` 已建立，內容為原始版本（無日期行）
+6. `learning/review/notes.md` 已回到初始化模板
 
 若任一項不成立，停止並回報。
 
@@ -138,9 +138,9 @@ description: "Rotate review/notes.md into the next numbered notes-XX.md archive,
 
 ```text
 已完成：rotate review notes
-封存檔：review/notes-XX.md
-原始備份：review/raw/notes-XX.md
-重設檔案：review/notes.md
+封存檔：learning/review/notes-XX.md
+原始備份：learning/review/raw/notes-XX.md
+重設檔案：learning/review/notes.md
 整理日期：YYYY-MM-DD
 ```
 

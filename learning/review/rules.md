@@ -2,13 +2,13 @@
 
 ## 目的
 
-`review/notes.md` 是 WeaMind infra 複習模式的即時問答筆記。
+`learning/review/notes.md` 是 WeaMind infra 複習模式的即時問答筆記。
 
 它不是正式 lesson，也不是完整報告；它的用途是把使用者複習時臨時提出的疑問，整理成之後可以快速回看的短版解析。
 
 ## 適用與排除
 
-當使用者啟用 `review-mode`，或明確表示現在是在複習、不要進行課程時，AI 應依照本文件寫入 `review/notes.md`。
+當使用者啟用 `review-mode`，或明確表示現在是在複習、不要進行課程時，AI 應依照本文件寫入 `learning/review/notes.md`。
 
 只記錄使用者真正提出的技術問題、架構問題、debug 問題或需要保留的概念釐清。
 
@@ -19,19 +19,19 @@
 - 使用者明確說不要記下來的內容
 - 只是在要求 AI 改文件格式的中介指令，除非該指令本身就是要保留的 Review 規則
 
-如果追問其實是在修正文風、格式或記錄原則，而不是形成新的複習內容，優先更新規則，不要追加到 `review/notes.md`。
+如果追問其實是在修正文風、格式或記錄原則，而不是形成新的複習內容，優先更新規則，不要追加到 `learning/review/notes.md`。
 
 ## 成品邊界
 
 檔案內只保留可直接使用的最終內容。
 
-- 不要把 AI 的思考過程、修改紀錄、自我提醒、階段性註解寫進 `review/notes.md`
+- 不要把 AI 的思考過程、修改紀錄、自我提醒、階段性註解寫進 `learning/review/notes.md`
 - 若需要說明取捨、判斷或修改理由，放在當下對話回覆中，不放進成品筆記
-- 若某個原則需要長期保留，更新 `review/rules.md`，不要把它寫成 `review/notes.md` 的一題筆記
+- 若某個原則需要長期保留，更新 `learning/review/rules.md`，不要把它寫成 `learning/review/notes.md` 的一題筆記
 
 ## 基本格式
 
-`review/notes.md` 的每個 H2 都是一個使用者問題。
+`learning/review/notes.md` 的每個 H2 都是一個使用者問題。
 
 ```md
 ## <使用者問題的精簡標題>
@@ -54,7 +54,7 @@
 
 如果題目非常小，也可以只有短段落加一句話記法，不一定每題都硬加 bullet。如果題目已經能在「起、承、合」內講清楚，就不要硬補「轉」。
 
-風格範例請參照 `review/note-samples.md`，寫入時以該檔案的簡潔程度為標準。
+風格範例請參照 `learning/review/note-samples.md`，寫入時以該檔案的簡潔程度為標準。
 
 例外：如果有重要的、可以一目了然的表格，應該保留。表格適合用於對照、比較、取捨類的內容。
 
@@ -119,7 +119,7 @@ kubectl describe ingress -n weamind
 
 ## 寫入方式
 
-新問題一律追加在 `review/notes.md` 檔案末尾。
+新問題一律追加在 `learning/review/notes.md` 檔案末尾。
 
 原則上每次都以新的獨立 Note 為主，也就是新增一個新的 `##` 題目。
 
@@ -129,7 +129,7 @@ kubectl describe ingress -n weamind
 - 內容明顯仍屬於同一個概念，補在原題會比另開新題更清楚
 - AI 先明確詢問是否要補在原題，且使用者同意
 
-寫入前，先確認 `review/notes.md` 是否存在。若不存在，AI 應依照「Notes 檔案生命週期」建立新的目前筆記檔，再追加本次問答。
+寫入前，先確認 `learning/review/notes.md` 是否存在。若不存在，AI 應依照「Notes 檔案生命週期」建立新的目前筆記檔，再追加本次問答。
 
 如果使用者追問同一個問題，可以選擇：
 
@@ -142,12 +142,12 @@ kubectl describe ingress -n weamind
 
 ## Notes 檔案生命週期
 
-`review/notes.md` 永遠代表目前正在累積的複習筆記。
+`learning/review/notes.md` 永遠代表目前正在累積的複習筆記。
 
-如果 AI 準備寫入時發現 `review/notes.md` 不存在，應先檢查 `review/` 目錄是否存在：
+如果 AI 準備寫入時發現 `learning/review/notes.md` 不存在，應先檢查 `learning/review/` 目錄是否存在：
 
-- 若 `review/` 不存在，先建立 `review/`
-- 若 `review/notes.md` 不存在，建立新的 `review/notes.md`
+- 若 `learning/review/` 不存在，先建立 `learning/review/`
+- 若 `learning/review/notes.md` 不存在，建立新的 `learning/review/notes.md`
 - 新檔案預設初始化為：
 
 ```md
@@ -160,7 +160,7 @@ kubectl describe ingress -n weamind
 
 ## 公開性與敏感資訊
 
-`review/notes.md` 位於專案根目錄的 `review/`，預設視為可公開文件。
+`learning/review/notes.md` 預設視為可公開文件。
 
 不要寫入：
 
