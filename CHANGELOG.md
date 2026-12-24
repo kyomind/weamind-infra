@@ -13,6 +13,7 @@
 ### 工作負載
 - **WeaMind app 映像升至 `1.4.0`**：提供地圖網頁要用的公開預報 API，並修正資料庫連線時區不是 UTC 時，新鮮預報會被判為過期的問題；只更新映像版本，不調整部署設定。
 - **新增網頁前端 `weamind-web` Deployment 與 Service（映像 `0.1.0`）**：將地圖網頁前端獨立成單獨的 `Deployment`（`manifests/deployment-web.yaml`）與 `Service`（`manifests/service-web.yaml`），使用 `app: weamind-web` 與後端 `app: weamind` 隔離，避免被既有的 Service、PDB、ServiceMonitor 與 NetworkPolicy 誤選。容器以非 root 身分監聽 `8080`，設定 `/healthz` 探針與資源上下限，不掛載 ServiceAccount token。採單副本，代價是節點維護期間 `/map` 會短暫中斷，換取小叢集上的低資源占用。
+- **網頁前端映像升至 `0.2.2`**：包含瀏覽器上一頁回到全台、外觀改成印刷海圖風格，以及鏡頭停下才畫海岸光暈，避免沒有 GPU 的裝置縮放卡頓。`0.2.0` 與 `0.2.1` 的發布都被測試擋下，沒有可部署的映像；`0.2.2` 修好釘選重新整理的偶發測試失敗後發布。只更新映像版本，不調整部署設定。
 
 ### 安全
 - **新增 `weamind-web` NetworkPolicy**：入站只允許 `kube-system` 命名空間的 Traefik 連至 `8080` 埠，出站預設全拒絕（靜態前端不需要外部或內網連線）。代價是若未來前端改為需要伺服器端出站呼叫，須再放行對應規則。
