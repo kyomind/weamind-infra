@@ -1,10 +1,10 @@
 # 部署地圖前端 `weamind-web` 至 `/map`
 
-整理日期：2026-12-23
+整理日期：2026-12-24
 
 ## MEMOS
 
-`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），只剩 LIFF 頁面要由 Kyo 在 LINE 裡操作確認，通過後關票。
+`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），2026-12-24 升至 `0.2.2`（PR #30）。只剩 LIFF 頁面要由 Kyo 在 LINE 裡操作確認，通過後關票。
 
 部署後曾發現 `/map`（不帶尾斜線）回 404：Traefik 預設讓較長的規則優先，`Exact /map` 輸給後端的 `Prefix /`。PR #29 把地圖路由移到獨立的 `manifests/ingress-web.yaml`，並用 `router.priority` 指定優先度。dry-run 與宣告比對看不出這類問題，改路由後要實際請求。
 
@@ -26,8 +26,15 @@
 - [x] `/health` 回 200、無簽章 `POST /line/webhook` 回 422、公開 `/metrics` 回 403。
 - [ ] LIFF 能開啟與操作。
 
+## 升級至 `0.2.2`（2026-12-24）
+
+- `kubectl diff` 只有前端映像會變；`weamind-web` NetworkPolicy 也列出差異，但只有 `generation`，內容相同。只套用 `manifests/deployment-web.yaml`，沒有執行 `make deploy`。
+- rollout 成功，線上映像 digest 與發布的一致，Pod 沒有重啟。
+- HTTP `/map` 回 301、`/map?x=1` 回 302 至 `/map/?x=1`、JS 與 CSS 回 200；`/mapfoo` 由後端回 404、`/health` 回 200、無簽章 `POST /line/webhook` 回 422、公開 `/metrics` 回 403。桌面 Chromium 看得到真實預報。
+- 換版當下有兩個請求失敗：一個 504、一個 15 秒沒回應。約一分鐘後連續 30 次 `/map/` 都是 200。原因未查；可能是舊 Pod 停止時流量還沒完全切到新 Pod。目前先不處理。
+
 ## 復原
 
 需要整個下線時，先執行 `kubectl delete -f manifests/ingress-web.yaml` 撤掉地圖路由，確認後端正常，再移除前端 Deployment、Service、NetworkPolicy。同步從 Git 撤回前端 manifests 和 Makefile 的前端等待步驟，確認資源已移除並重驗後端與 `/metrics`。
 
-後續升級先確認並記錄穩定 revision，使用 `kubectl rollout undo deployment/weamind-web -n weamind --to-revision=<穩定版次>`，等待前端 rollout 成功。`make rollback` 只回退後端。另行還原有變更的路由與政策，同步 Git 映像版本及設定，重跑路由與回歸驗收。
+2026-12-24 升級後，revision 1 是 `0.1.0`，revision 2 是 `0.2.2`。後續升級先確認並記錄穩定 revision，使用 `kubectl rollout undo deployment/weamind-web -n weamind --to-revision=<穩定版次>`，等待前端 rollout 成功。`make rollback` 只回退後端。另行還原有變更的路由與政策，同步 Git 映像版本及設定，重跑路由與回歸驗收。
