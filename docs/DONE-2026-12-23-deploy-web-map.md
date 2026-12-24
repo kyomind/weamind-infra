@@ -4,7 +4,7 @@
 
 ## MEMOS
 
-`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），2026-12-24 升至 `0.2.2`（PR #30）。LIFF 頁面也由 Kyo 確認正常，驗收全部完成，已於 2026-12-24 關票。
+`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），2026-12-24 升至 `0.2.2`（PR #30）。LIFF 頁面也由 Kyo 確認正常，驗收全部完成，已於 2026-12-24 關票。沒有待辦；要退版或下線時看下面的「復原」。
 
 部署後曾發現 `/map`（不帶尾斜線）回 404：Traefik 預設讓較長的規則優先，`Exact /map` 輸給後端的 `Prefix /`。PR #29 把地圖路由移到獨立的 `manifests/ingress-web.yaml`，並用 `router.priority` 指定優先度。dry-run 與宣告比對看不出這類問題，改路由後要實際請求。
 
