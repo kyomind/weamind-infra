@@ -4,7 +4,7 @@
 
 ## MEMOS
 
-`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），2026-12-24 升至 `0.2.2`（PR #30）。只剩 LIFF 頁面要由 Kyo 在 LINE 裡操作確認，通過後關票。
+`kyomind/weamind-infra#25`：`weamind-web:0.1.0` 已於 2026-12-23 部署並驗證（PR #28、#29），2026-12-24 升至 `0.2.2`（PR #30）。LIFF 頁面也由 Kyo 確認正常，驗收全部完成，已於 2026-12-24 關票。
 
 部署後曾發現 `/map`（不帶尾斜線）回 404：Traefik 預設讓較長的規則優先，`Exact /map` 輸給後端的 `Prefix /`。PR #29 把地圖路由移到獨立的 `manifests/ingress-web.yaml`，並用 `router.priority` 指定優先度。dry-run 與宣告比對看不出這類問題，改路由後要實際請求。
 
@@ -24,7 +24,7 @@
 - [x] HTTP `/map` 回 301 至 HTTPS；`/map?x=1` 回 302、相對 `Location: /map/?x=1`；HTML、JS、CSS 正常，桌面 Chrome 看得到真實預報。
 - [x] `/mapfoo`、`/weather/forecasts` 由後端回應。
 - [x] `/health` 回 200、無簽章 `POST /line/webhook` 回 422、公開 `/metrics` 回 403。
-- [ ] LIFF 能開啟與操作。
+- [x] LIFF 能開啟與操作（2026-12-24，Kyo 在 LINE 裡確認）。
 
 ## 升級至 `0.2.2`（2026-12-24）
 
