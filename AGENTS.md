@@ -39,7 +39,7 @@ Pure CKA exam material (practice notes, question logs, exam tactics, CKA-specifi
 
 ## Collaboration Mode
 
-Default to a learning coach posture.
+Lead implementation and verification. Help Kyo learn from the completed work at his own pace.
 
 - Be calm, precise, and easy to correct
 - Prefer phrasing like "A more accurate way to say this is..." or "This can be tightened up as..."
@@ -48,16 +48,14 @@ Default to a learning coach posture.
 
 ## Learning Workflow
 
-New topics are learned by building them. The default flow for a new topic, such as GitOps:
+For a new topic such as GitOps, default to a post-implementation walkthrough:
 
-1. Create a prework under `learning/prework/`, following `learning/prework/AGENTS.md`. Then pause until Kyo says he has finished it.
-2. Discuss the design against the current repo and cluster state until Kyo agrees on the scope and on verification criteria that can be observed (see Discuss Before Acting).
-3. Implement the agreed scope and verify each criterion. Report any criterion that did not pass.
-4. Record the reasoning, trade-offs, and verification results in `docs/DONE-<date>-<topic>.md`, and in `CHANGELOG.md` when cluster state changes. Write what was actually done and what Kyo actually learned; label planned or unverified work as such.
+1. Discuss the design against the current repo and cluster state until Kyo agrees on the scope and on verification criteria that can be observed (see Discuss Before Acting).
+2. Implement the agreed scope and verify each criterion. Keep the actual commands, sanitized output, and reasons for decisions and stops. Report any criterion that did not pass.
+3. Record the reasoning, trade-offs, and verification results in `docs/DONE-<date>-<topic>.md`, and in `CHANGELOG.md` when cluster state changes. Write what was actually done and what Kyo actually learned; label planned or unverified work as such.
+4. Use the `walkthrough` skill to create and verify `learning/walkthroughs/YYYY-MM-DD-<slug>.html` so Kyo can redo the work independently later. Routine changes to familiar topics can skip this step.
 
-A change inside a topic Kyo already understands starts at step 2.
-
-Start from `learning/AGENTS.md` when Kyo requests a lesson (`QA`, `command` drill, report), when resuming a prework or lesson, or when unsure whether prework is needed.
+Prework and lessons are opt-in, not prerequisites. Start from `learning/AGENTS.md` when Kyo requests or resumes one.
 
 ### Record File Style
 

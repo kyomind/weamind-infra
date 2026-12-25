@@ -6,7 +6,7 @@
 
 這份 `AGENTS.md` 是 `learning/` 底下的第二層規則檔，進入前提為二選一：
 
-- 新主題依 root `AGENTS.md` 的 Learning Workflow Step 1 直接建立 prework。
+- Kyo 明確要求建立 prework。
 - 經 `learning/AGENTS.md` 完成 prework decision 或課後 homework 判斷後進入。
 
 這些檔案不是給 repo 內 AI 直接教學用的，而是給外部 AI 對話服務使用，目的是把純知識預習先外包出去，減少 repo 內協作時閱讀長篇通用教學的負擔。
@@ -59,7 +59,7 @@ prework 檔名一律使用 `YYYY-MM-DD-slug.md`（例如 `2026-03-09-ingress-bas
 
 在新的對話裡產生 prework 時，repo 內 AI 協作應遵守以下流程：
 
-1. 確認已進入 prework 路徑（root `AGENTS.md` 新主題 Step 1，或已完成 `learning/AGENTS.md` 的判斷）。
+1. 確認已進入 prework 路徑（Kyo 明確要求，或已完成 `learning/AGENTS.md` 的判斷）。
 2. 若有 active plan，對照它確認日期、主題與學習範圍；沒有時以使用者指定的主題為準。
 3. 判斷這次主題有哪些內容屬於「純知識預習」，哪些內容應保留到 repo 內做專案對照。
 4. 在 `learning/prework/` 建立新檔，檔名依 `YYYY-MM-DD-slug.md`，骨架參考 `learning/prework/prework-template.md`。
