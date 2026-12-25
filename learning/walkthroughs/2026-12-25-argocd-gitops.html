@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argo CD 如何接手 WeaMind？</title><!-- CONTENT -->
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#14161a; --paper:#1b1e23; --fill:#242830; --line:#3d434c; --line2:#2c3036;
+  --ink:#d1d1d1; --ink2:#b8b8b8; --ink3:#a0a0a0;
+  --accent:#82a8f0; --accent-bg:#1f2a40; --ok:#86cfa0; --ok-bg:#1c2e24;
+  --err:#f09090; --err-bg:#3a1f22; --warn:#e0b468; --warn-bg:#3a2f1a;
+  --step:#f3c75b; --step-bg:#332b1f; --violet:#c58be0;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:20px/1.75 "PingFang TC","Noto Sans TC",system-ui,sans-serif; }
+main { max-width:1720px; margin:0 auto; padding:32px 24px 80px; }
+h1 { color:#ccc; font-size:38px; line-height:1.35; max-width:960px; margin:0 auto 8px; }
+h2 { color:lightcoral; font-size:26px; margin:48px 0 12px; }
+h3 { font-size:24px; line-height:1.4; margin:0 0 8px; }
+h4 { font-size:20px; color:#8ea9cf; margin:20px 0 4px; font-weight:600; }
+b, strong { font-weight:normal; color:#dcbe00; }
+p { margin:0 0 12px; } ul { margin:0 0 12px; padding-left:1.4em; } li { margin:4px 0; }
+.lede { color:var(--ink2); font-size:24px; max-width:960px; margin:0 auto 12px; } .lede code { font-size:21px; }
+code { font-family:var(--mono); font-size:20px; color:#ff8c00; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); padding:1px 6px; border-radius:4px; overflow-wrap:anywhere; }
+pre { font:20px/1.6 var(--mono); background:#101216; border:1px solid var(--line2); border-radius:8px; padding:14px 16px; margin:8px 0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+button { font:inherit; color:var(--ink); background:var(--fill); border:1px solid var(--line); border-radius:8px; padding:6px 14px; cursor:pointer; }
+button:hover:not(:disabled) { border-color:var(--accent); }
+button:disabled { opacity:.4; cursor:default; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+.steptitle { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 22px 16px; margin-top:24px; }
+.steptitle span { color:var(--ink3); }
+.steptitle h2 { color:#d6b45f; font-size:31px; line-height:1.4; margin:0; }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+.pills { display:flex; flex-wrap:wrap; gap:8px; }
+.pills button[aria-current="step"] { background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
+.bar .right { margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center; white-space:nowrap; }
+.bar .right a { margin-right:12px; }
+#redo[aria-pressed="true"] { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
+
+.stage { background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:clip; }
+.mapwrap { overflow-x:auto; padding:12px; border-bottom:1px solid var(--line2); }
+.map { display:block; min-width:var(--mapw); width:var(--mapw); height:auto; margin:0 auto; }
+.zone { fill:#181b20; stroke:var(--line); } .zt { fill:var(--ink3); font-size:18px; }
+.nd rect.b { fill:var(--fill); stroke:var(--line); stroke-width:1.5; } .nd .t { fill:var(--ink); font-size:20px; font-weight:600; } .nd .s { fill:var(--ink2); font-size:18px; }
+.nd.dim { opacity:.42; }
+.chip text { font-size:18px; font-family:var(--mono); } .chip .diff { fill:var(--step); font-size:21px; font-weight:bold; text-anchor:end; }
+.path { fill:none; stroke:var(--ink3); stroke-width:2.5; }
+.signal { fill:none; stroke-width:3; } .signal.ok { stroke:var(--ok); } .signal.bad { stroke:var(--err); stroke-dasharray:4 7; }
+.ml { font-size:18px; font-weight:600; } .ml.ok { fill:var(--ok); } .ml.bad { fill:var(--err); }
+
+.lg { fill:var(--ink2); font-size:18px; }
+.body { padding:22px 24px 26px; min-width:0; font-size:22px; }
+.body h4 { font-size:22px; }
+/* 夠寬時左右並排，地圖固定在畫面上，打開做法就看得到變化 */
+@media (min-width:1500px) {
+  .stage.side { display:grid; grid-template-columns:calc(var(--mapw) + 24px) minmax(0,1fr); }
+  .side .mapwrap { position:sticky; top:0; align-self:start; border-bottom:0; }
+  .side .body { border-left:1px solid var(--line2); }
+}
+.goal { font-size:22px; margin-bottom:14px; }
+.ask { background:var(--accent-bg); border-left:5px solid var(--accent); border-radius:6px; padding:14px 18px; margin:16px 0; }
+details { border:1px solid var(--line); border-radius:8px; margin:14px 0; }
+summary { cursor:pointer; padding:10px 16px; font-weight:600; background:var(--fill); border-radius:8px; }
+details[open] > summary { border-radius:8px 8px 0 0; }
+details > div { padding:16px 18px 8px; }
+.answer { font-size:22px; line-height:1.65; }
+.parts { margin:0 0 14px; } .parts dt { margin-top:12px; } .parts dd { margin:4px 0 0; padding-left:14px; border-left:3px solid var(--line); }
+.done details,.risk details { background:var(--paper); margin-bottom:4px; }
+.extra summary { font-weight:400; color:var(--ink2); }
+.done { background:var(--ok-bg); border-left:5px solid var(--ok); border-radius:6px; padding:12px 18px; margin:16px 0; }
+.risk { background:var(--err-bg); border-left:5px solid var(--err); border-radius:6px; padding:12px 18px; margin:16px 0; }
+.note { background:var(--warn-bg); border-left:5px solid var(--warn); border-radius:6px; padding:12px 18px; margin:16px 0; }
+.done p:last-child,.risk p:last-child,.note p:last-child,.ask p:last-child,.done ul:last-child { margin-bottom:0; }
+.tw { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:22px; } th,td { border:1px solid var(--line); padding:10px 14px; text-align:left; vertical-align:top; } th { background:var(--fill); } td code { font-size:21px; }
+/* 閱讀欄：字比互動區大、亮度比較低，適合長時間往下讀 */
+.read { --ink:#c0c0c0; --ink2:#b0b0b0; max-width:960px; margin:0 auto; color:var(--ink); font-size:24px; }
+.read h2 { font-size:34px; } .read h4, .read .goal, .read table { font-size:24px; } .read code { font-size:21px; } .read pre { font-size:20px; }
+.read footer { font-size:20px; } .read footer code { font-size:20px; }
+/* 語法上色 */
+.k { color:#82a8f0; } .o { color:#7fb8b0; } .q { color:#a9b77c; } .v { color:#c9a26b; } .x { color:#8f8f8f; } .y { color:#86cfa0; } .n { color:#f09090; }
+.toc { margin:0 0 12px; padding-left:1.6em; }
+.flat { border-top:1px solid var(--line); margin-top:40px; padding-top:28px; }
+.flat h3 { color:#88e; font-size:28px; margin:0 0 4px; } .flat h2 { line-height:1.4; margin:0 0 12px; } .flat h4 { margin-top:26px; } .chk { margin:20px 0 4px; }
+.flat .mapwrap { border:1px solid var(--line2); border-radius:12px; margin:16px 0; position:static; }
+footer { margin-top:56px; padding-top:16px; border-top:1px solid var(--line2); color:var(--ink3); }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+<main>
+<!-- CONTENT: title, then the problem it solved and when. Skip text that would be the same on every page. -->
+<h1>Argo CD 如何接手 WeaMind？</h1>
+<p class="lede"><b>要解決的問題：</b>2026-12-25，把合併 PR 後原本要手動跑的部署交給 Argo CD。先猜哪一步真的會動到工作負載，再看輸出。正式環境已經接管，今天只跑「怎麼檢查」。</p>
+<!-- /CONTENT -->
+
+<div class="steptitle" aria-live="polite"><span id="stepno"></span><h2 id="title"></h2></div>
+<div class="bar">
+  <div class="pills" id="pills" role="group" aria-label="選擇步驟"></div>
+  <div class="right">
+    <a href="#all">全部攤開版</a>
+    <button id="redo" type="button" aria-pressed="false">重做模式：關</button>
+    <button id="prev" type="button">← 上一步</button>
+    <button id="next" type="button">下一步 →</button>
+  </div>
+</div>
+
+<p class="note" id="redohint" hidden>重做模式只留現況和完成條件。試著自己寫出指令，卡住再打開。</p>
+
+<section class="stage" id="stage" aria-label="步驟內容">
+  <div class="mapwrap" id="mapwrap"><svg id="map" class="map" role="img" aria-label="目前的位置與狀態"></svg></div>
+  <div class="body" id="body" aria-live="polite"></div>
+</section>
+
+<div class="read">
+<!-- CONTENT: before redoing it, open questions -->
+<h2>真的要動手重做之前</h2>
+<ul><li><b>今天能練：</b>只做已核准的唯讀檢查，加上本機的手動版預覽。所有「怎麼檢查」都在整理這頁時重跑過，但接管前的空清單、舊差異和當時的 Pod 基準已經無法重現。</li>
+<li><b>演練寫入：</b>只在獨立且已核准的環境做，並先確認裡面一樣有 Argo CD、對應的 CRD、既有 WeaMind 服務和 Secret。每次變更前都要重新確認權限和目標，不要為了練習刪掉正式環境的 Application。第 3、5、6 步的寫入指令這次沒有重跑。</li>
+<li><b>每次換終端：</b>先切到 <code>cd ~/Code/weamind-infra</code>，並確認環境裡有 Git、gh、Helm、kubectl、jq、make 和已授權的 kubeconfig。先跑 <code>kubectl config get-contexts</code> 核對，不符就先停。GitHub 登入過期就跑 <code>gh auth login --hostname github.com</code>。叢集憑證失效的話，照私有維運流程恢復後再從第 1 步開始檢查。</li>
+<li>如果 HEAD 和遠端 main 不一致，先保留手上的工作，只在工作樹乾淨、且 main 已經包含這頁需要的檔案時，才跑 <code>git switch main &amp;&amp; git pull --ff-only</code>，接著從第 2 步重新核對。不要丟掉還沒提交的變更。</li><li>圖中的箭頭代表資料流。Git 宣告是 Argo CD 主動拉取，不是 GitHub 推過去的。本機改好的政策也要另外送到叢集。頁裡的指令是整理給重做用的版本，輸出則是當時各項檢查的節錄，不是逐行對應。</li></ul>
+<h2>還沒查明的事</h2><ul><li>第一次 patch 被拒的具體原因還沒查明，只看到 resourceVersion 在那之間變動過。</li><li>當時沒拿到 Argo CD 原生 diff，還不能確定追蹤註記是不是唯一差異。</li><li>還等一個新的 PR 來驗證自動部署實際跑起來的結果。</li></ul>
+<!-- /CONTENT -->
+
+<section id="all">
+<h2>全部攤開版</h2>
+<p>內容和上面的互動版相同，不用點，從頭往下讀就好。<span id="mapnote">每一步的地圖是做完之後的樣子。</span></p>
+<ol class="toc" id="toc"></ol>
+<div id="flat"></div>
+</section>
+
+<footer>
+<!-- CONTENT: sources --> 來源：2026-12-25 操作與輸出、<code>docs/HANDOFF-2026-12-03-argocd-install-and-gitops-next-step.md</code>、<code>argocd/weamind.yaml</code>、<code>manifests/</code>、<code>Makefile</code>。
+</footer>
+</div>
+</main>
+
+<script>
+"use strict";
+const MAP={w:760,h:454,zones:[{x:8,y:8,w:318,h:156,label:'GitHub · weamind-infra'},{x:8,y:182,w:318,h:142,label:'本機 · 功能分支'},{x:392,y:8,w:360,h:418,label:'Kubernetes 叢集'}],nodes:[{id:'git',x:20,y:44,w:294,h:104,title:'main'},{id:'file',x:20,y:218,w:294,h:94,title:'argocd/weamind.yaml'},{id:'app',x:406,y:44,w:332,h:158,title:'argocd 內的 Argo CD'},{id:'live',x:406,y:276,w:332,h:122,title:'受比對的叢集資源'}],paths:{read:['M314 98 H406'],send:['M314 260 H356 V165 H406'],observe:['M636 276 V202'],sync:['M512 202 V276']},kinds:{source:['var(--violet)','檔案與 Git 宣告'],state:['var(--accent)','叢集觀測值']},legend:{x:18,y:344}};
+const START={items:{git:[['path','manifests/','source']],file:[],app:[['service','已安裝，待查','state']],live:[['pods','前後端運作中','state']]},signals:{}};
+const MARK={ok:['Healthy','Succeeded','successfully rolled out','condition met'],bad:['OutOfSync','rejected']};
+const where='本機 repo 根目錄', check=(note,...parts)=>({where,note,parts}), cmd=(...parts)=>({parts});
+const app='kubectl -n argocd get applications.argoproj.io weamind';
+const status=check('對照來源、目標和目前狀態。今天看到的是接管後的結果。',app,`-o 'custom-columns=REPO:.spec.source.repoURL,BRANCH:.spec.source.targetRevision,PATH:.spec.source.path,SERVER:.spec.destination.server,NS:.spec.destination.namespace,SYNC:.status.sync.status,HEALTH:.status.health.status'`);
+const operation=check('檢查有沒有進行中的操作、上次結果和比對版本。',app,`-o 'custom-columns=ACTIVE:.operation,PHASE:.status.operationState.phase,APPLIED:.status.operationState.syncResult.revision,COMPARED:.status.sync.revision'`);
+const policy=check('三個欄位依序應為 true、false、false。',app,`-o 'custom-columns=AUTO:.spec.syncPolicy.automated.enabled,PRUNE:.spec.syncPolicy.automated.prune,HEAL:.spec.syncPolicy.automated.selfHeal'`);
+const pods=check('記下 UID、Ready 和重啟次數，方便同步前後比對。',`kubectl -n weamind get pods -o 'custom-columns=NAME:.metadata.name,UID:.metadata.uid,READY:.status.containerStatuses[*].ready,RESTARTS:.status.containerStatuses[*].restartCount'`);
+const inventory=check('逐項看狀態。第三欄是 requiresPruning，空白表示沒被標記，出現 true 就先停。當時共有 19 項，之後的數量要以當下那版 Git 宣告為準。',app,`-o jsonpath='{range .status.resources[*]}{.kind}{"/"}{.name}{" "}{.status}{" "}{.requiresPruning}{"\\n"}{end}'`);
+const STEPS=[
+{title:'先查誰在部署，不要重裝 Argo CD',where,goal:'10 月已安裝 Argo CD。12 月要接手正在服務的 WeaMind，不能只靠舊交接紀錄。',ask:'七個 Pod 都 Ready，就代表合併 PR 後會自動部署嗎？',answer:'不代表。還得有 Application 來指定 Git 來源、部署目標和同步政策。先查一下有沒有人已經建好了。',commands:[cmd(['helm list','查安裝紀錄，不是工作負載清單。'],['-n argocd','只看控制器所在的命名空間。']),cmd(['kubectl get applications.argoproj.io,applicationsets.argoproj.io','同時查 Application，以及能產生它們的 ApplicationSet。'],['-A','查全部命名空間，免得漏掉既有的管理者。'])],out:'… deployed … argo-cd-10.10.5 … v3.5.5\n…\n7 1/1 Running\n…\nNo resources found',outAsk:'找不到資源，是安裝失敗嗎？',verdict:'最後一行是當時查 ApplicationSet 的結果，Application 清單那邊也只有表頭。缺的是管理設定，控制器本身是正常的。',done:['確認目標叢集和服務身分。如果已經有 weamind Application，就跳過建立，只做第 3 步的唯讀檢查。'],check:[check('先在本機確認 context，只看到 default 還不夠確定目標。用 `kubectl config view --minify -o jsonpath=\'{.clusters[0].cluster.server}\'` 在本機對照私有維運紀錄，不要公開輸出。','kubectl config current-context'),check('核對安裝狀態和前後端。','helm list -n argocd\nkubectl -n argocd get pods\nkubectl -n weamind get deploy weamind weamind-web'),check('現在應該查得到 weamind，已經沒辦法重現當時的空清單。','kubectl get applications.argoproj.io,applicationsets.argoproj.io -A')],behind:['當時另外查了前後端映像和副本數：後端 1.4.0 是 2/2，前端 0.2.2 是 1/1。'],apply:s=>{s.items.app=[['service','7 個 Pod Ready','state'],['name','無 Application','state']];s.items.live=[['pods','後端 2/2・前端 1/1','state']]},touch:['app','live']},
+{title:'分清兩份 YAML：哪一份會跟著 main 部署？',where,goal:'本機要準備 Application，GitHub 的 main 已有正式部署宣告。',ask:'把 Application 放進 manifests/，下次就能一起更新。這次為什麼沒這樣做？',answer:'避免 Application 管到自己。它讀的是 `main:manifests/`，自己的宣告則留在 `argocd/`，之後要改政策得另外套用。',commands:[cmd(['git diff --exit-code HEAD','確認工作樹和本機提交裡受追蹤的檔案一致。'],['-- manifests/','只看部署來源，未追蹤檔和 GitHub SHA 再另外查。']),cmd(['kubectl patch --local','只改輸出，不送到叢集。這是從最終檔還原當時手動版的練習。'],['-f argocd/weamind.yaml','讀取本機最終宣告。'],[`--type=merge -p '{"spec":{"syncPolicy":null}}'`,'去掉自動政策。原始版本是空的 syncPolicy。'],['-o yaml','只印出預覽，確認沒有 automated 和 finalizers。'])],out:'207a10d\n207a10d\n…\nApplication: CRD field and required-key checks passed, manual, no finalizer\nmatched live identities: 19',outAsk:'兩個短 SHA 一樣，能證明線上規格也相同嗎？',verdict:'只能證明當時 HEAD 和遠端 main 指向同一個提交。另一次比對才確認 19 個資源的種類、命名空間和名稱都對得上。',done:['核對 GitHub repo、main、manifests、叢集內 API 和目標 weamind。','檢查本機沒有額外部署檔。如果版本不同，先停下來重新選定比對基準。'],check:[check('比對本機和遠端版本。不要把舊 SHA 當成永久目標。','git rev-parse HEAD\ngh api repos/kyomind/weamind-infra/branches/main --jq .commit.sha\ngit status --short -- manifests/'),check('看最終檔與既有資源。Namespace 是叢集層級，不在 weamind 裡。','cat argocd/weamind.yaml\nkubectl get -f manifests/ -o name')],behind:['原本考慮的舊分支落後 main 32 個提交，缺少前端宣告。當時從 main 開 feat/argocd-gitops。','比對過 Application CRD 的欄位和必填鍵，不過這不等於完整的伺服器端驗證。'],apply:s=>{s.items.git[0][1]='manifests/ · 207a10d';s.items.file=[['policy','當時檔案：手動','source']];s.items.live.push(['count','19 項已存在','state'])},touch:['git','file','live']},
+{title:'先讓 Argo CD 看見差異，不讓它改服務',where,goal:'當時起點是空的 Application 清單。今天已經接管，只做下面的檢查就好。',ask:'第一次建立就打開自動同步，會少掉哪個判斷機會？',answer:'還沒看過 Git 和現場差異，就可能把 Git 的內容寫進正式服務。所以先建立手動版。',risk:'只限已核准、而且還沒有同名 Application 的演練環境。不要直接 create 最終檔，裡面已經開了自動同步。',commands:[cmd(['kubectl patch --local -f argocd/weamind.yaml','從第 2 步確認過的檔案重新產生手動版。'],[`--type=merge -p '{"spec":{"syncPolicy":null}}' -o yaml`,'移除整段同步政策。'],['| kubectl create -f -','只接受新建，同名就停，不覆寫。']),cmd(['kubectl -n argocd wait applications.argoproj.io/weamind','等待第一次比對。'],[`--for=jsonpath='{.status.reconciledAt}' --timeout=60s`,'有比對時間不代表同步成功。逾時先讀狀態，不要重建。'])],out:'application.argoproj.io/weamind created\napplication.argoproj.io/weamind condition met\n…\nOutOfSync   Healthy   <none>   <none>',outAsk:'Healthy 和 OutOfSync 哪個才是真的？',verdict:'兩個都是真的。Healthy 代表服務本身健康，OutOfSync 表示線上狀態和 Git 宣告還有差異。當時沒開自動政策，也沒有執行同步。',done:['首次比對看得到 revision，也沒有 conditions 錯誤，另外確認清單裡沒有意外出現的資源。'],check:[status,operation,inventory,check('看完整政策。初次建立時沒有 automated，今天已經啟用。',app,`-o jsonpath='{.spec.syncPolicy}{"\\n"}'`),check('當時沒有錯誤，今天的比對時間會不一樣。',app,`-o jsonpath='{.status.reconciledAt}{" "}{.status.conditions}{"\\n"}'`)],behind:['當時是直接用 `kubectl create -f argocd/weamind.yaml` 建立手動版。現在同一個路徑已經是最終版，所以上面才刻意改成管線。'],apply:s=>{s.items.app[1][1]='weamind · 手動';s.items.app.push(['comparison','OutOfSync · Healthy','state'])},touch:['file','git','app','live'],paths:['send','read','observe']},
+{title:'19 項都不同，先找會改變服務的欄位',where,goal:'19 個資源全部 OutOfSync。要分辨規格差異、API 表示方式和追蹤註記。',ask:'CPU 從 1000m 變成 1，算不算資源上限被改掉？',answer:'不算，兩者都是一顆 CPU。另一處空的 `egress: []` 在 API 回應裡被省略了，不過這條政策還是有明列 Egress。',commands:[cmd(['kubectl diff','請 API 模擬套用並顯示差異。退出碼 1 表示有差異，大於 1 是檢查失敗。'],['-f manifests/','使用本機檔案，跑之前先核對第 2 步。這條指令是本機直接問叢集 API，不是 Argo CD 原生 diff，也不會檢查移出 Git 的資源，那部分看下方清單。'])],risk:'diff 會走伺服器端 dry-run，需要對應權限，輸出留在本機就好。如果出現映像、Pod 範本、網路規則或刪除相關的差異，就先停下來。',out:"normalized last-applied matches: 19\n…\ntracking simulation: False diff exit 1\nCounter({'-generation': 1, '+generation': 1})\ntracking simulation: True diff exit 1\nCounter({'+argocd.argoproj.io/tracking-id': 19, '-generation': 3, '+generation': 3})\n…\nprune candidates 0",outAsk:'哪些是實測，哪些只是推論？',verdict:'實測到的有兩部分：另外寫的比對腳本跑出的正規化和追蹤模擬，以及 Application 清單裡的刪除候選。原本直接跑 diff 只看到 generation 計數變動，把每份宣告在記憶體裡加上追蹤註記再模擬一次，才出現 19 筆新增。這很可能就是 OutOfSync 的原因，不過當時沒拿到原生 diff，還停在推論，沒辦法直接證明。',done:['逐一確認清單，沒有非預期刪除或行為改變。今天看不到首次接管前的差異。'],check:[inventory,check('對照 CPU 和 NetworkPolicy 原始宣告。','grep -nE "cpu:|Egress|egress:" manifests/deployment.yaml manifests/networkpolicy-web.yaml')],behind:['比對上次 kubectl 套用的內容時，先去掉空 annotations，才從 4 筆相符變成 19 筆。這不能排除之後的手動修改。','如果要在新環境複核，可以打開 Argo CD 的 Application → Diff 逐項看原生差異。這項是給重做時的建議，當時實際上沒有跑過。'],touch:['app','live']},
+{title:'首次同步被拒，先確認沒有操作在跑',where,goal:'要把剛檢查完的 Git 提交同步一次，但第一次寫入被 API 拒絕了。',ask:'重試前要看哪兩個版本？',answer:'Git revision 指向要部署的內容，resourceVersion 則是 API 物件目前的版本。前者要固定，後者要重讀，同時確認沒有進行中的 operation。',risk:'只限首次接管、已核准、處於手動模式且第 4 步已通過的環境。今天已經有同步紀錄，跳過寫入。不要為了重現錯誤故意送過期版本。',riskCheck:[pods,status,operation,inventory],commands:[cmd(['rev=$(git rev-parse HEAD)','先記錄上方 Pod 基準。只在 HEAD 就是剛審過的 main 時使用。'],[`&& rv=$(kubectl -n argocd get applications.argoproj.io weamind -o json | jq -er --arg rev "$rev" 'select(.operation == null and .status.operationState == null and .spec.syncPolicy.automated == null and .status.sync.revision == $rev and (.status.conditions | length) == 0 and all(.status.resources[]; .requiresPruning != true)) | .metadata.resourceVersion | select(type == "string" and length > 0)')`,'在同一份快照裡一次確認：沒有進行中的 `.operation`、還沒有操作狀態紀錄（`.status.operationState` 為空）、沒開自動同步、比對版本吻合，而且沒有錯誤或刪除候選。都符合才取出 `resourceVersion`，取不到就停。'],['&& kubectl -n argocd patch applications.argoproj.io weamind','送出一次性操作，不改長期政策。'],['--type=merge','用 merge patch 帶上版本條件。'],[`-p "{\\"metadata\\":{\\"resourceVersion\\":\\"$rv\\"},\\"operation\\":{\\"sync\\":{\\"revision\\":\\"$rev\\",\\"prune\\":false}}}"`,'指定完整提交且不做刪除。遇到版本衝突或回應不明，回去重讀狀態，別盲目重送。']),cmd(['kubectl -n argocd wait application.argoproj.io/weamind','前一段確實送出後再等。'],[`--for=jsonpath='{.status.operationState.phase}'=Succeeded --timeout=45s`,'逾時就先查 phase 和錯誤，不要直接重送。'])],out:'The request is invalid: the server rejected our request due to an error in our request\n…\napplication.argoproj.io/weamind patched\napplication.argoproj.io/weamind condition met\nSucceeded successfully synced (all tasks run) 207a10d95bf2c540a9809d8d19e81bb3fd8b83c2 Synced Healthy Counter({\'Synced\': 19}) None\n…\nPod UIDs and restarts unchanged',outAsk:'看到 patched 可以離開了嗎？',verdict:'還不行。那只代表 API 收下了請求，接下來還要確認操作跑完並成功、套用的 revision 正確、19 項都是 Synced，而且整體是 Healthy。',done:['operationState.phase 是 Succeeded，套用版本等於目標。','前後端都 Ready，而且要比對同步前後的 Pod UID 和重啟次數，不能只看當下狀態。'],check:[operation,status,inventory,pods,check('確認兩個 Deployment 都完成 rollout。重做時還要另外驗證實際功能，例如打開地圖查預報。','make rollout')],behind:['第一次送 JSON Patch 測試 resourceVersion 被拒。重讀看到版本已經變了，且 operation 和 operationState 都還是空的，就改用 merge patch 先跑過伺服器端 dry-run，再重新檢查並送出。'],apply:s=>{s.items.app[2][1]='Synced · Healthy';s.items.live[1][1]='19/19 Synced'},touch:['git','app','live'],paths:['read','sync']},
+{title:'打開自動同步，留下下一次 PR 的驗收題',where,goal:'首次手動同步已經成功，接下來要把每次合併 PR 後的手動部署省掉。',ask:'如果只把 argocd/weamind.yaml 改成自動，叢集會跟著變嗎？',answer:'不會。它不在監看的目錄裡。要另外更新線上的 Application，再核對兩邊政策。',risk:'這項設定已經生效，不用重送。只有在核准接管、第 5 步驗收通過，而且 GitHub main、剛同步的版本和當下比對版本都還一致時，才可以打開。',commands:[{action:'在本機檔案的 spec.syncPolicy.automated 下設 enabled: true、prune: false、selfHeal: false。這次已寫好。'},cmd(['rv=$(kubectl -n argocd get applications.argoproj.io weamind -o jsonpath=\'{.metadata.resourceVersion}\')','重新抓一次最新版本，不要沿用首次同步前的值。'],['&& kubectl -n argocd patch applications.argoproj.io weamind --type=merge','只更新政策，不重送一次性操作。'],[`-p "{\\"metadata\\":{\\"resourceVersion\\":\\"$rv\\"},\\"spec\\":{\\"syncPolicy\\":{\\"automated\\":{\\"enabled\\":true,\\"prune\\":false,\\"selfHeal\\":false}}}}"`,'合併 Git 變更就會觸發部署，但不自動清掉移出 Git 的資源，也不會因為線上單純漂移就立刻蓋回去。'])],out:"{'automated': {'enabled': True, 'prune': False, 'selfHeal': False}} Synced Healthy\nhistory: [(0, '207a10d')]\n…\ndeployment \"weamind\" successfully rolled out\ndeployment \"weamind-web\" successfully rolled out",outAsk:'歷史紀錄只有一筆，能算自動部署驗收完了嗎？',verdict:'不算，那一筆是手動同步留下的，自動部署還沒經過新 PR 驗收。得等下一個有實際部署差異的 PR 合併後，不手動 Sync，確認新 SHA 有自動觸發操作，再把健康狀態、rollout 和實際功能都驗完才算數。純文件 PR 不足以驗收。',done:['線上的政策和本機檔案一致，當下狀態是 Synced、Healthy。','下次實際改到 manifests/ 時，確認 automated 是 true、PHASE 是 Succeeded、APPLIED 和 COMPARED 都等於合併後的 SHA，再做功能驗收。這項還沒完成。'],check:[policy,status,operation,check('看最近一次操作的觸發方式和版本，手動觸發時 automated 欄位可能是空的。',app,`-o jsonpath='{.status.operationState.operation.initiatedBy.automated}{" "}{.status.operationState.syncResult.revision}{"\\n"}'`),check('等目標 revision 對上之後，再看兩個 Deployment。','make rollout')],behind:['如果要暫停後續的自動同步，先取得核准再把線上的 enabled 改成 false，並同步改好本機檔案。這不會取消已經在跑的操作。','要回滾就開 PR 還原 Git 宣告，不要用 make deploy 或 make rollback 繞過 Git。'],apply:s=>{s.items.file[0][1]='自動版';s.items.app[1][1]='weamind · 自動'},touch:['file','app','live'],paths:['send','observe']}
+];
+/* ===== 以下是共用程式，通常不用改 ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/* 說明文字：`…` 轉成行內程式碼 */
+const prose = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const list = a => "<ul>" + a.map(x => "<li>" + prose(x) + "</li>").join("") + "</ul>";
+const at = w => (/^[\x21-\x7e]/.test(w) ? "在 " : "在") + esc(w);
+let cur = 0, redo = false;
+
+function stateAt(n) {
+  const s = structuredClone(START);
+  for (let i = 0; i < n; i++) if (STEPS[i].apply) STEPS[i].apply(s);
+  return s;
+}
+
+/* 以穩定 ID 區分新增、修改與刪除；刪除項留在原位一個步驟。 */
+function itemsFor(id, before, after, revealed) {
+  const old = before.items[id] || [];
+  const now = (after.items[id] || []).map(f => {
+    const prev = old.find(o => o[0] === f[0]);
+    const diff = !prev ? "+" : prev[1] !== f[1] || prev[2] !== f[2] ? "~" : "";
+    return { f, diff: revealed ? diff : "" };
+  });
+  if (revealed) old.forEach((o, i) => { if (!now.some(x => x.f[0] === o[0])) now.splice(i, 0, { f: o, diff: "−" }); });
+  return now;
+}
+
+function mapSvg(n, revealed) {
+  const st = STEPS[n], before = stateAt(n), s = revealed ? stateAt(n + 1) : before, touch = st.touch || [];
+  const marker = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`;
+  let o = `<defs>${marker("m-path", "#a0a0a0")}${marker("m-ok", "#86cfa0")}${marker("m-bad", "#f09090")}</defs>`;
+  (MAP.zones || []).forEach(z => { o += `<rect class="zone" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="12"/><text class="zt" x="${z.x + 14}" y="${z.y + 25}">${esc(z.label)}</text>`; });
+  MAP.nodes.forEach(d => {
+    o += `<g class="nd${revealed && !touch.includes(d.id) ? " dim" : ""}"><rect class="b" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="8"/><text class="t" x="${d.x + 14}" y="${d.y + 28}">${esc(d.title)}</text>`;
+    if (d.sub) o += `<text class="s" x="${d.x + 14}" y="${d.y + 56}">${esc(d.sub)}</text>`;
+    itemsFor(d.id, before, s, revealed).forEach(({ f, diff }, i) => {
+      const y = d.y + 42 + i * 36;
+      o += `<g class="chip"><rect x="${d.x + 14}" y="${y}" width="${d.w - 28}" height="30" rx="5" fill="${diff ? "var(--step-bg)" : "#14161a"}" stroke="var(--line)"/><rect x="${d.x + 14}" y="${y}" width="7" height="30" rx="2" style="stroke:none;fill:${MAP.kinds[f[2]][0]}"/><text x="${d.x + 32}" y="${y + 21}" style="fill:var(--ink)${diff === "−" ? ";text-decoration:line-through" : ""}">${esc(f[1])}</text>`;
+      if (diff) o += `<text class="diff" x="${d.x + d.w - 21}" y="${y + 22}">${diff}</text>`;
+      o += "</g>";
+    });
+    o += "</g>";
+  });
+  Object.entries(MAP.signals || {}).forEach(([id, g]) => {
+    const [tone, text] = s.signals[id];
+    g.d.forEach(d => { o += `<path class="signal ${tone}" d="${d}" marker-end="url(#m-${tone})"/>`; });
+    o += `<text class="ml ${tone}" x="${g.x}" y="${g.y}">${esc(text)}</text>`;
+  });
+  if (revealed) (st.paths || []).flatMap(p => MAP.paths[p]).forEach(d => { o += `<path class="path" d="${d}" marker-end="url(#m-path)"/>`; });
+  [...Object.values(MAP.kinds), ["", "+ 新增　~ 修改　− 刪除"]].forEach((l, i) => {
+    const x = MAP.legend.x, y = MAP.legend.y + i * 34;
+    o += `<rect x="${x}" y="${y}" width="16" height="16" rx="3" style="${l[0] ? `fill:${l[0]}` : "fill:var(--step-bg);stroke:var(--step)"}"/><text class="lg" x="${x + 28}" y="${y + 14}">${esc(l[1])}</text>`;
+  });
+  return o;
+}
+
+function draw(revealed) { if (MAP) $("map").innerHTML = mapSvg(cur, revealed); }
+
+function paint(text, re, classes) {
+  let out = "", last = 0;
+  for (const m of text.matchAll(re)) {
+    const i = m.slice(1).findIndex(g => g !== undefined);
+    out += esc(text.slice(last, m.index)) + `<span class="${classes[i]}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+/* 指令：符號、字串、變數、選項、指令名稱（每行或 && | ( 之後的第一個字） */
+const SH = /(\)"|\\\n|&&|\|\||[>|])|("(?:\\[\s\S]|(?!\$\()[^"\\])*"|'[^']*')|(\$\(|\$\w+)|((?<=\s)--?\w[\w-]*)|((?<=^|[^\\]\n|&&\s+|\|\s+|\(|;\s*)[\w.\/-]+(?![\w.\/=-]))/g;
+const sh = t => paint(t, SH, ["x", "q", "v", "o", "k"]);
+/* 輸出：以 $ 開頭的行當成指令，其餘標 MARK 與字串 */
+const any = a => a.length ? a.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") : "(?!)";
+const OUT = new RegExp(`(${any(MARK.ok)})|(${any(MARK.bad)})|("[^"\\n]*")`, "g");
+const output = t => t.split("\n").map(l => l.startsWith("$ ") ? `<span class="x">$</span> ` + sh(l.slice(2)) : paint(l, OUT, ["y", "n", "q"])).join("\n");
+
+/* 放得下就一行；太長就照分段換行，行尾的反斜線讓整段複製後仍是同一個指令 */
+function oneOrMore(parts) {
+  const one = parts.join(" ");
+  return one.length <= 50 || one.includes("\n") ? one : parts.join(" \\\n  ");
+}
+
+function checkHtml(checks, flat) {
+  if (!checks || !checks.length) return "";
+  const body = checks.map(c => `<p>${c.note ? prose(c.note) : ""}（${at(c.where)}）</p><pre>${sh(oneOrMore(c.parts))}</pre>`).join("");
+  return flat ? `<p class="chk"><b>怎麼檢查</b></p>${body}` : `<details class="extra"><summary>怎麼檢查</summary><div>${body}</div></details>`;
+}
+
+function cmdHtml(st) {
+  return st.commands.map(c => {
+    const head = `<h4>${esc(c.title || (c.action ? "動作" : "指令"))}（${at(c.where || st.where)}）</h4>`;
+    const note = c.note ? `<p>${prose(c.note)}</p>` : "";
+    if (c.action) return head + `<p>${prose(c.action)}</p>` + note;
+    return head + `<pre>${sh(c.line || oneOrMore(c.parts.map(p => p[0])))}</pre><dl class="parts">` + c.parts.map(p => `<dt><code>${esc(p[0])}</code></dt><dd>${prose(p[1])}</dd>`).join("") + "</dl>" + note;
+  }).join("");
+}
+const whyHtml = st => st.why && st.why.length ? `<h4>為什麼</h4>${list(st.why)}` : "";
+const riskHtml = (st, flat) => st.risk ? `<div class="risk"><p><b>動手前：</b>${prose(st.risk)}</p>${checkHtml(st.riskCheck, flat)}</div>` : "";
+const doneHtml = (st, flat) => `<div class="done"><b>完成條件</b>${list(st.done)}${checkHtml(st.check, flat)}</div>`;
+const hasBehind = st => st.behind && st.behind.length;
+
+/* 攤開版：和互動版用同一份 STEPS，不必維護兩份內容 */
+function flatHtml(st, n) {
+  return `<article class="flat" id="all-${n + 1}"><h3>第 ${n + 1} 步，共 ${STEPS.length} 步</h3><h2>${esc(st.title)}</h2><p class="goal">${prose(st.goal)}</p>
+  ${MAP ? `<div class="mapwrap"><svg class="map" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="第 ${n + 1} 步做完後的位置與狀態">${mapSvg(n, true)}</svg></div>` : ""}
+  <p><b>${prose(st.ask)}</b></p><p>${prose(st.answer)}</p>
+  ${riskHtml(st, true)}${cmdHtml(st)}${whyHtml(st)}
+  <h4>當時的輸出</h4><pre>${output(st.out)}</pre><p><b>${prose(st.outAsk)}</b></p><p>${prose(st.verdict)}</p>
+  ${doneHtml(st, true)}${hasBehind(st) ? `<h4>補充：agent 當時在背後做的檢查</h4>${list(st.behind)}` : ""}</article>`;
+}
+
+function show(n) {
+  cur = n;
+  const st = STEPS[n];
+  document.querySelectorAll("#pills button").forEach((b, i) => i === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  $("prev").disabled = n === 0; $("next").disabled = n === STEPS.length - 1;
+  $("stepno").textContent = `第 ${n + 1} 步，共 ${STEPS.length} 步`;
+  $("title").textContent = st.title;
+  let h = `<p class="goal">${prose(st.goal)}</p>`;
+  if (redo) {
+    h += `<p><b>在哪裡做：</b>${esc(st.where)}</p>${riskHtml(st)}${doneHtml(st)}<details id="ans"><summary>卡住了，看做法</summary><div>${cmdHtml(st)}</div></details>`;
+  } else {
+    h += `<div class="ask"><p><b>猜猜看：</b>${prose(st.ask)}</p>${st.hint ? `<p>提示：${prose(st.hint)}</p>` : ""}</div>
+    <details id="ans"><summary>打開看做法</summary><div><p class="answer">${prose(st.answer)}</p>${riskHtml(st)}${cmdHtml(st)}${whyHtml(st)}</div></details>
+    <div id="after" hidden><h4>當時的輸出</h4><pre>${output(st.out)}</pre><div class="ask"><p><b>你會怎麼看：</b>${prose(st.outAsk)}</p></div>
+    <details><summary>打開看解讀</summary><div><p>${prose(st.verdict)}</p></div></details>${doneHtml(st)}
+    ${hasBehind(st) ? `<details class="extra"><summary>補充：agent 當時在背後做的檢查</summary><div>${list(st.behind)}</div></details>` : ""}</div>`;
+  }
+  $("body").innerHTML = h;
+  $("ans").addEventListener("toggle", e => { draw(e.target.open); if ($("after") && e.target.open) $("after").hidden = false; });
+  draw(false);
+  history.replaceState(null, "", "#" + (n + 1));
+}
+
+if (MAP) {
+  document.documentElement.style.setProperty("--mapw", Math.round(MAP.w / 0.9) + "px");
+  $("map").setAttribute("viewBox", `0 0 ${MAP.w} ${MAP.h}`);
+  $("stage").classList.toggle("side", MAP.w <= 800);
+} else { $("mapwrap").hidden = true; $("mapnote").hidden = true; document.querySelector("main").style.maxWidth = "1008px"; }
+$("pills").innerHTML = STEPS.map((s, i) => `<button type="button" aria-label="第 ${i + 1} 步：${esc(s.title)}">${i + 1}</button>`).join("");
+document.querySelectorAll("#pills button").forEach((b, i) => b.addEventListener("click", () => show(i)));
+$("prev").addEventListener("click", () => show(cur - 1));
+$("next").addEventListener("click", () => show(cur + 1));
+$("redo").addEventListener("click", () => {
+  redo = !redo;
+  $("redo").setAttribute("aria-pressed", String(redo));
+  $("redo").textContent = "重做模式：" + (redo ? "開" : "關");
+  $("redohint").hidden = !redo;
+  show(cur);
+});
+$("toc").innerHTML = STEPS.map((s, i) => `<li><a href="#all-${i + 1}">${esc(s.title)}</a></li>`).join("");
+$("flat").innerHTML = STEPS.map(flatHtml).join("");
+const hash0 = location.hash, h0 = parseInt(hash0.slice(1), 10);
+show(h0 >= 1 && h0 <= STEPS.length ? h0 - 1 : 0);
+if (hash0.startsWith("#all")) location.hash = hash0; /* 攤開版的內容剛產生，要重新跳一次 */
+</script>
+</body>
+</html>

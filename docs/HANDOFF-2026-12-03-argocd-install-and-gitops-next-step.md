@@ -4,7 +4,13 @@
 
 ## MEMOS
 
-給沒有上下文的下一個 AI：先讀本節，再決定要查什麼；不要直接重裝或同步。
+**2026-12-25 更新：已接管，勿重建或重跑首次同步。** `argocd/weamind.yaml` 管理同步政策，不在自己的監看目錄內。live 已啟用自動同步，`prune`、`selfHeal` 關閉。要暫停後續自動同步，須先核准再將 live 的 `spec.syncPolicy.automated.enabled` 設為 `false`，並對齊檔案；這不會取消進行中的操作。
+
+- 建立 Manual Application 後為 `OutOfSync`、`Healthy`。19 個資源的 last-applied 去除空 annotations 後與 Git 相符。`kubectl diff` 模擬加入追蹤註記只見 19 筆註記與 generation 差異，非 Argo CD 原生 diff。
+- 首次 patch 遭拒，重讀確認尚無 operation 且 resourceVersion 已變，不能確定拒絕原因。重新檢查後帶最新 resourceVersion 以 merge patch 指定 `207a10d` 完整 SHA、不 prune。結果 `Succeeded`、19/19 `Synced`、`Healthy`，前後端 2/2、1/1，Pod UID 和重啟次數未變。再啟用自動同步，確認 live spec 與檔案一致。
+- **待驗收**：下次真正改動 `manifests/` 的 PR 合併後，不手動部署，確認新 revision 的自動同步紀錄、`Synced`、`Healthy`、`make rollout` 及實際功能。若失敗先看 conditions 與 operationState，不要直接 apply。只有文件或 Application 本身的 PR 無法驗證此流程。事後複習見 `learning/walkthroughs/2026-12-25-argocd-gitops.html`。製頁時已重跑唯讀檢查，未重做叢集寫入。
+
+### 2026-12-03 原始交接（以下停點已失效）
 
 - **本文件是回顧整理**：安裝操作發生於 2026-10-16；本次整理沒有重新查詢或修改叢集。下述版本、Pod 狀態是當時的證據，不是 2026-12-03 的即時狀態。
 - **已完成**：Kyo 親手以 Helm 安裝 Argo CD；AI 從 Herdr 另一個 terminal tab 讀取結果，確認 release deployed、七個 Pod 全部 Ready。Kyo 另回報已登入 UI；AI 沒有親眼驗證瀏覽器畫面。
