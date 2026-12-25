@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: weamind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kyomind/weamind-infra.git
+    targetRevision: main
+    path: manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: weamind
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: false

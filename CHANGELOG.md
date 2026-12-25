@@ -2,7 +2,7 @@
 
 這份檔案記錄 WeaMind 基礎設施每個版本的變更，以及每筆變更背後的理由與取捨。格式依循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。
 
-- **tag 的定義**：tag 代表「已同步到叢集並驗證過」的狀態，不是部署的觸發點。目前的流程是 merge → 手動 `kubectl apply` → 驗證 → 打 tag。
+- **tag 的定義**：tag 代表「已同步到叢集並驗證過」的狀態，不是部署的觸發點。目前的流程是 merge → Argo CD 自動同步 `manifests/` → 驗證 → 打 tag。
 - **版號**：獨立的 [SemVer](https://semver.org/lang/zh-TW/)，不跟 WeaMind app 的版本連動。
   - major：整個部署或維運模型的重大改動才會動，不輕易升。
   - minor：引進新的機制，也就是叢集原本沒有的資源種類、元件或保護，例如 topology spread、PDB、NetworkPolicy、導入 GitOps。
@@ -19,6 +19,7 @@
 - **新增 `weamind-web` NetworkPolicy**：入站只允許 `kube-system` 命名空間的 Traefik 連至 `8080` 埠，出站預設全拒絕（靜態前端不需要外部或內網連線）。代價是若未來前端改為需要伺服器端出站呼叫，須再放行對應規則。
 
 ### 部署
+- **Argo CD 接管部署**：首次手動同步 19 個資源後，已啟用 `main` 的 `manifests/` 自動同步，省去每次合併後手動部署的步驟。不自動刪除資源或立即修復叢集漂移；`argocd/weamind.yaml` 放在監看目錄外，政策變更需另行套用。
 - **`make deploy` 與 `make rollout` 一併確認 `weamind-web` rollout 狀態**：確保部署指令會等待前後端兩個 Deployment 都完成更新。
 
 ### 入口與流量
