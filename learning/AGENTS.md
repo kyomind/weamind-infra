@@ -12,7 +12,7 @@
 
 ## Routing Model
 
-進入 lesson、延續既有學習工作，或不確定是否需要 prework 時，從這裡開始；新主題直接建立 prework 可依 root `AGENTS.md` Step 1 進入 `learning/prework/AGENTS.md`。
+只有 Kyo 要求或接續 prework、lesson 時，才走以下流程。一般實作與事後複習依 root `AGENTS.md` 的 Learning Workflow，使用 `walkthrough` skill。
 
 順序如下：
 

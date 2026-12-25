@@ -58,11 +58,11 @@ For AI collaboration rules and operational boundaries, see [AGENTS.md](AGENTS.md
 1. **K3s cluster setup**: Install K3s server on the control plane, join worker nodes via node-token, and bind the cluster to the private network interface during setup.
 2. **Traefik configuration**: Ensure the built-in Ingress Controller binds to the private network.
 3. **cert-manager installation**: Deploy cert-manager + ClusterIssuer (Cloudflare DNS-01).
-4. **Application deployment**: For the first deployment, prepare the `weamind` namespace, the `weamind-secret` Secret in that namespace (not committed to Git), and the `ServiceMonitor` CRD provided by the observability stack. `make deploy` applies `manifests/` and waits for the Deployment rollout to finish.
+4. **Application deployment**: For the first deployment, prepare the `weamind` namespace, the `weamind-secret` Secret in that namespace (not committed to Git), and the `ServiceMonitor` CRD provided by the observability stack. The Application defined in `argocd/weamind.yaml` manages `manifests/`.
 5. **Public entry setup**: Configure the Hetzner Load Balancer for TCP 443 forwarding and health checks, then point Cloudflare DNS to the LB public IP.
 6. **Traffic switch**: Update the LINE Developers webhook URL to cut traffic over from `api.kyomind.tw` to `k8s.kyomind.tw`.
 
-Deployment is still manual via `make deploy`. Argo CD is installed, but no Application has been created yet. See the [GitOps implementation checklist](docs/gitops-implementation-checklist.md) for the plan.
+Argo CD automatically syncs changes to `manifests/` on `main`. Check the expected revision, `Synced` and `Healthy`, then run `make rollout` for both Deployments. Roll back by reverting the declarations via PR, not by running `make deploy` or `make rollback`. Resource deletion and changes to the Application itself require separate action.
 
 For detailed implementation progress and lessons learned, see [PROGRESS.md](PROGRESS.md). For per-version changes and the reasoning behind them, see [CHANGELOG.md](CHANGELOG.md) (Chinese).
 

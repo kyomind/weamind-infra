@@ -6,8 +6,8 @@ This repo is versioned with git tags, GitHub Releases, and `CHANGELOG.md` (writt
 
 A tag marks a state that is already synced to the cluster and verified. It is recorded after the fact; it never triggers a deployment.
 
-- Now (before GitOps): merge → manual `kubectl apply` → verify → tag.
-- After GitOps is implemented: merge to `main` → Argo CD syncs automatically → the Application shows Synced and Healthy → tag. Argo CD tracks `main`, not tags. From then on, manual `kubectl apply` is prohibited in principle.
+- Merge `manifests/` changes to `main` → Argo CD syncs automatically → verify the expected revision, Synced and Healthy, and the rollout → tag. Do not manually apply `manifests/`.
+- `argocd/weamind.yaml` is outside the watched path. Verify changes to the Application separately against the live policy.
 
 ## Version Rules
 
