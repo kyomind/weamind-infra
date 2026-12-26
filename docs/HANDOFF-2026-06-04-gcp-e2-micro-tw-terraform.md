@@ -1,16 +1,18 @@
 # HANDOFF-gcp-e2-micro-tw Terraform 低成本台灣區 VM
 
-整理日期：2026-06-04
+整理日期：2026-12-27
 
 ## MEMOS
 
+- 2026-12-27 核對：2026-12-08 已確認本 stack 的 VM 與三條 firewall rule 存在並對應 Terraform state（RUNNING；見 `docs/DONE-2026-12-08-gcp-tw-remote-state.md`）；state 已於 2026-12-08 遷到 GCS backend。原「尚未 apply」段落已失效。
+- 仍待決或無紀錄：第一個月帳單觀察、是否從 25GB 擴到 30GB（`terraform/gcp-e2-micro-tw/variables.tf` 仍固定 25GB）、本主題的 DONE 文件。
 - 本次已在 `terraform/` 下新增 `gcp-e2-micro-tw/`，定位是第二個最小 Terraform target：台灣區付費 `e2-micro` VM。
 - 這不是 Free Tier 練習；核心差異是 region 固定為 `asia-east1`，因此要用付費 VM / FinOps 視角看待。
 - 第一版成本契約是 `e2-micro`、`pd-balanced` 25GB、`STANDARD` network tier、ephemeral external IP、不安裝 Ops Agent、不建立自動備份或 snapshot schedule。
 - `terraform plan` 已由使用者截圖確認，顯示 `Plan: 4 to add, 0 to change, 0 to destroy`，符合一台 VM 加三條 firewall rule 的預期。
-- 目前尚未 `terraform apply`，因此尚未建立 GCP 資源，也尚未做 SSH runtime 驗證。
+- （已失效，見上）目前尚未 `terraform apply`，因此尚未建立 GCP 資源，也尚未做 SSH runtime 驗證。
 - 本地 `terraform.tfvars` 已從 `terraform/gcp-free-tier-vm/terraform.tfvars` 複製到新目錄，主要提供 project 與 SSH key path；該檔被 `.gitignore` 排除，不應提交。
-- 下一個 AI 若接手，請先確認使用者是否準備 apply；若尚未 apply，不要把此事寫成 DONE。
+- （已失效，見上）下一個 AI 若接手，請先確認使用者是否準備 apply；若尚未 apply，不要把此事寫成 DONE。
 
 ## 背景
 
