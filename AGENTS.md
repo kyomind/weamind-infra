@@ -66,7 +66,7 @@ Prework and lessons are opt-in, not prerequisites. Start from `learning/AGENTS.m
 ## Reference Files
 
 - For past decisions and incident history, search `docs/` (`DONE-*`, `HANDOFF-*`).
-- `.privatedocs/` is gitignored and holds private context. Read `.privatedocs/ai-memories.md` for handoff notes and stable interaction preferences, and `.privatedocs/weamind/` when deeper debug context or decision history is needed.
+- `.privatedocs/` is gitignored and holds private context. Read `.privatedocs/ai-memories.md` for stable interaction preferences and topology (its status and manual `make deploy` notes predate Argo CD), and `.privatedocs/weamind/` when deeper debug context or decision history is needed.
 - `PROGRESS.md`, `12-WEEK-PLAN.md`, `.privatedocs/12週計畫.md`, the phase plans, and `.privatedocs/28day-progress.md` are history: read them for context and leave them unchanged.
 
 If a stable rule already belongs in repo documentation, update the repo file rather than duplicating it into a memory file.
@@ -77,13 +77,15 @@ For questions or changes about cluster declarations, environment settings, or de
 
 Keep the stable boundary in mind: non-sensitive settings belong in ConfigMap; sensitive settings belong in Secret. Use manifest-defined deployment defaults when they exist.
 
+Argo CD deploys `manifests/`: any change there that reaches `origin/main` syncs to the cluster automatically, so merging or pushing it is a cluster change. Deploy and roll back through Git, not `make deploy` or `make rollback`; `make rollout` only checks status. `argocd/weamind.yaml` holds the sync policy and is outside the synced path. For verification steps, read the deployment section of `README.md`.
+
 ## Prompts
 
 Reusable task prompts live in `.github/prompts/`; `.github/prompts/index.md` lists each one with its description. The index is generated: after adding, removing, or re-describing a prompt, run `make update-prompt-index` and commit the result with it.
 
 ## Branching
 
-Open a branch for a new feature; commit small changes directly to `main`.
+Open a branch for a new feature; commit small changes directly to `main`. Changes under `manifests/` always go through a branch and PR, because a commit on local `main` can be pushed by the hourly sync and deploy.
 
 ## Discuss Before Acting
 
