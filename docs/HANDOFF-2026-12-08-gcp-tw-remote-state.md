@@ -1,15 +1,17 @@
 # HANDOFF：GCP 台灣區 VM 的 Terraform 遠端 state
 
-整理日期：2026-12-08
+整理日期：2026-12-27
 
 > 後續實際執行與落點見 `docs/DONE-2026-12-08-gcp-tw-remote-state.md`。本文的「兩台都驗收才算完成」已由 Kyo 修訂：工作機不參與這份 GCP 的驗收，以該檔為準。
 
 ## MEMOS
 
+- 已完成（2026-12-08）：本機 state 已備份、建立零差異 plan 基準並遷移到 GCS backend；主力機讀回四個原資源地址、plan 仍為 0（No changes）。證據見 `docs/DONE-2026-12-08-gcp-tw-remote-state.md`（commit `b6bec87`）。
+- 本文「實作草案與驗收（未執行）」與「待辦」已失效。工作機不參與驗收（Kyo 決定），#23 保留待辦；#20、#24 仍 OPEN，備份保留期限待 Kyo 決定。
 - 只做 `terraform/gcp-e2-micro-tw/`。不動 `terraform/gcp-free-tier-vm/`、Kubernetes 或 CI。
 - Kyo 已選定 GCS backend，bucket 獨立準備，不為 bucket 另建 Terraform stack；先做唯讀盤點，再決定是遷移既有 state 或初始化新 backend。
-- 本次停在盤點：工作機這份 checkout 未找到 TW 的 `terraform.tfstate`、state 備份或本機 `terraform.tfvars`，PATH 也找不到 `gcloud`。**這不代表主力機沒有 state，也不代表 GCP 沒有 VM。** Kyo 選擇回主力機再查。
-- 沒有新增 backend 設定、建立 bucket、搬 state 或操作 GCP。接手先讀本檔與 `AGENTS.md`，只做已同意的唯讀確認；確認盤點結果和驗收條件後，再等 Kyo 同意實作。後續提問用 `ask_user_question`。
+- （已失效，見上）本次停在盤點：工作機這份 checkout 未找到 TW 的 `terraform.tfstate`、state 備份或本機 `terraform.tfvars`，PATH 也找不到 `gcloud`。**這不代表主力機沒有 state，也不代表 GCP 沒有 VM。** Kyo 選擇回主力機再查。
+- （已失效，見上）沒有新增 backend 設定、建立 bucket、搬 state 或操作 GCP。接手先讀本檔與 `AGENTS.md`，只做已同意的唯讀確認；確認盤點結果和驗收條件後，再等 Kyo 同意實作。後續提問用 `ask_user_question`。
 
 ## 為什麼做
 
