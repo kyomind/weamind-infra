@@ -42,13 +42,14 @@
 ## Repository Structure
 
 - `manifests/`：WeaMind 應用的 Kubernetes 宣告（Namespace、ConfigMap、Deployment、Service、Ingress、Traefik Middleware、NetworkPolicy、PDB、ServiceMonitor；`Secret` 不進 Git）
+- `argocd/`：Argo CD Application 宣告（`weamind.yaml`），設定 `manifests/` 的自動同步政策
 - `helm/`：可觀測性 Helm values（`kube-prometheus-stack`）
 - `terraform/`：GCP VM 的 Terraform IaC 實作與說明
 - `docs/`：架構圖、設計與完成紀錄（`DONE-*`）、交接文件（`HANDOFF-*`）、Wiki 產物與歷史計畫
 - `references/`：發版規則（`release-management.md`）、CI-to-K8s 流程與應用端設定參考
 - `learning/`：主題預習（`prework/`）、課程紀錄（`lessons/`）、故障排查演練（`darkmind/`）與複習筆記（`review/`）
 - `.github/workflows/`：GitHub Actions workflow（CI、Pages 部署、Release）
-- `Makefile`：部署、rollout、rollback 入口（`make deploy` 等）與 prompt 索引產生
+- `Makefile`：rollout 狀態檢查（`make rollout`）與 prompt 索引產生；`deploy`、`rollback` 是 Argo CD 接管前的入口，日常部署不使用
 - `CHANGELOG.md`：以 Keep a Changelog 格式記錄每次叢集變更、理由與取捨
 
 AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)；可重用的任務提示詞見 [Prompt 索引](.github/prompts/index.md)。
