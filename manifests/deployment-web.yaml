@@ -18,7 +18,7 @@ spec:
         nodepool: worker # 與後端一致，只在 worker 節點排程，避免佔用 control-plane
       containers:
         - name: web
-          image: ghcr.io/kyomind/weamind-web:0.2.2
+          image: ghcr.io/kyomind/weamind-web:0.3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
