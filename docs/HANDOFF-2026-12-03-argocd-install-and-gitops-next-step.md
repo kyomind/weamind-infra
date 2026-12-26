@@ -8,6 +8,7 @@
 
 - 建立 Manual Application 後為 `OutOfSync`、`Healthy`。19 個資源的 last-applied 去除空 annotations 後與 Git 相符。`kubectl diff` 模擬加入追蹤註記只見 19 筆註記與 generation 差異，非 Argo CD 原生 diff。
 - 首次 patch 遭拒，重讀確認尚無 operation 且 resourceVersion 已變，不能確定拒絕原因。重新檢查後帶最新 resourceVersion 以 merge patch 指定 `207a10d` 完整 SHA、不 prune。結果 `Succeeded`、19/19 `Synced`、`Healthy`，前後端 2/2、1/1，Pod UID 和重啟次數未變。再啟用自動同步，確認 live spec 與檔案一致。
+- **合併後驗證**：PR #31 合併至 `main` 後，CI 通過，Argo CD 的 `status.sync.revision` 已跟到 `2e9b870`，19/19 `Synced`、`Healthy`。這次沒改 `manifests/`，只確認 Argo CD 讀到了新提交，不能當作自動部署的證據。
 - **待驗收**：下次真正改動 `manifests/` 的 PR 合併後，不手動部署，確認新 revision 的自動同步紀錄、`Synced`、`Healthy`、`make rollout` 及實際功能。若失敗先看 conditions 與 operationState，不要直接 apply。只有文件或 Application 本身的 PR 無法驗證此流程。事後複習見 `learning/walkthroughs/2026-12-25-argocd-gitops.html`。製頁時已重跑唯讀檢查，未重做叢集寫入。
 
 ### 2026-12-03 原始交接（以下停點已失效）
