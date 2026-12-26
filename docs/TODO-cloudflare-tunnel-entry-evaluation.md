@@ -5,7 +5,7 @@
 ## 1) MEMOS
 
 - 2026-12-27 核對：評估已完成，實作未開始；repo 沒有 `cloudflared` 或 Cloudflare Tunnel 的 manifest，production 入口仍是 Hetzner LB + Traefik（`CHANGELOG.md` 1.0.0），production 不改的結論仍有效。
-- 後續已由 `docs/HANDOFF-2026-08-30-grafana-secure-public-access-decision.md` 收斂為「有需求才做 Grafana 安全入口」；2026-11-28 另一份私有決策改採非公開入口，與該建議衝突且未互標取代。待 Kyo 決定：Grafana 入口以哪一份為準（建議以較晚的決策為現行方向，保留本檔為歷史草案）。
+- 後續已由 `docs/HANDOFF-2026-08-30-grafana-secure-public-access-decision.md` 收斂為「有需求才做 Grafana 安全入口」；2026-11-28 另一份私有決策改採非公開入口，**Kyo 於 2026-12-27 決定以較晚的非公開入口為準**，本檔保留為歷史草案。
 - 原「建議下一步」與「可驗收成果」保留為歷史草案，未經核准。
 
 ### 給全新 AI session 的背景摘要
