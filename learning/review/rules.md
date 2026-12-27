@@ -103,7 +103,9 @@ kubectl describe ingress -n weamind
 
 ## Repo 依據
 
-回答需要 repo-backed context 時，優先使用：
+查叢集宣告、環境設定或部署現況時，依根目錄 `AGENTS.md` 的 `Configuration Work` 查證；資料衝突時以 `manifests/` 為準。
+
+以下文件用來補充背景，舊計畫與進度紀錄只作歷史參考：
 
 - `docs/WeaMind Infra核心架構.md`
 - `docs/WeaMind-README.md`

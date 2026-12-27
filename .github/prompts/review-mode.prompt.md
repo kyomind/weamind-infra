@@ -18,7 +18,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 4. 使用者問一個問題，就針對該問題回答，不額外展開成小課。
 5. 每次回答後，同步把該問題與回答整理到 `learning/review/notes.md`。
 6. 寫入 `learning/review/notes.md` 時，依照 `learning/review/rules.md`。
-7. 若問題需要 repo 依據，優先查 repo 內文件、manifest、lesson note 或 progress file，再回答。
+7. 若問題需要 repo 依據，依 `learning/review/rules.md` 的「Repo 依據」查證後再回答。
 8. 寫入前先依照 `learning/review/rules.md` 確認 `learning/review/notes.md` 是否存在；若不存在，依規則初始化新檔。
 9. 若使用者只是口語化確認或閒聊，且沒有形成可保存的技術問題，可以不用寫入 `learning/review/notes.md`。
 10. 預設先給短答，只有在使用者追問時才往外展開更多背景。
@@ -31,7 +31,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 - `learning/review/rules.md`
 - `learning/review/notes.md`
 
-需要 repo-backed context 時，再依問題讀取相關文件，例如：
+需要補充背景或查歷史時，再依問題讀取相關文件，例如：
 
 - `docs/WeaMind Infra核心架構.md`
 - `docs/WeaMind-README.md`

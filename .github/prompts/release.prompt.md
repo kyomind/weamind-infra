@@ -23,13 +23,13 @@ tag 的定義與版號規則以 `references/release-management.md` 為準，開�
 ### 1. 檢查前提
 
 - 目前分支是 `main`，工作樹乾淨，且與 `origin/main` 同步。
-- 取得最新 tag：`git describe --tags --abbrev=0`。沒有任何 tag 代表這是首次發版。
-- 讀 `CHANGELOG.md` 的 `## [Unreleased]` 段落，以及最新 tag 之後的 commit：`git log --oneline <最新 tag>..HEAD`。
+- 用 `git tag --list 'v[0-9]*'` 查發版 tag。若有，用 `git describe --tags --abbrev=0 --match 'v[0-9]*'` 取得最近的發版 tag。
+- 讀 `CHANGELOG.md` 的 `## [Unreleased]` 段落，以及 `git log --oneline <發版 tag>..HEAD`。沒有發版 tag 才是首次發版，改讀 `git log --oneline HEAD`。
 
 ### 2. 確認 `main` 與叢集一致
 
-- GitOps 實作前：`kubectl diff -f manifests/` 必須沒有任何差異。
-- GitOps 實作後：Argo CD 的 Application 必須是 Synced 且 Healthy。
+- 依 `README.md` 部署段落確認 Argo CD Application 的 revision 對應預期的 `main` 提交、狀態為 Synced 且 Healthy，再用 `make rollout` 確認前後端 rollout 成功。
+- `argocd/weamind.yaml` 不在同步範圍內；本次若有變更，另比對叢集中的 Application 政策。
 
 有差異代表變更還沒套用或驗證，停止並回報差異內容。
 
@@ -48,7 +48,7 @@ tag 的定義與版號規則以 `references/release-management.md` 為準，開�
 - 本次發版的 CHANGELOG 變更：先用建議的版號把第 5 步第 1 點的改名寫進工作樹（不 commit），讓 Kyo 自己看 `git diff`。Kyo 要先看過 diff 才選版號；在回應裡貼出內容不能取代這一步。
 - 其他合理的版號選項。
 
-等 Kyo 選定。Kyo 要求修改條目或選了別的版號時，改在工作樹裡，請他再看一次 diff。
+等 Kyo 選定。Kyo 要求修改條目或選了別的版號時，改在工作樹裡，請他再看一次 diff 並確認後才繼續。
 
 ### 5. 整理 CHANGELOG 並發版
 
@@ -64,7 +64,7 @@ tag 的定義與版號規則以 `references/release-management.md` 為準，開�
 
 ### 6. 驗證
 
-- `gh run list --workflow release.yml -L 1`：這次的 run 成功。
+- `gh run list --workflow release.yml --commit "$(git rev-parse 'vX.Y.Z^{commit}')" --json headBranch,headSha,status,conclusion`：只認 `headBranch` 為本次 tag、`headSha` 為該 tag 所指 commit 的 run。須為 `completed` 且 `success`；未出現或未完成時回報尚未驗證。
 - `gh release view vX.Y.Z`：Release 存在，內文是該版本的 CHANGELOG 段落。
 
 workflow 失敗時回報錯誤內容；不要刪除 tag 或重推，除非 Kyo 要求。

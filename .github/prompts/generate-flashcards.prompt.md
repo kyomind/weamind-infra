@@ -1,12 +1,12 @@
 ---
-description: "Generate or refine one lesson's flashcards from completed QA, command drill, notes, and report, then update lesson progress context."
+description: "Generate or refine one lesson's flashcards from lesson notes and any QA or command drill, checked against the completed report."
 ---
 
 # Generate lesson flashcards
 
 ## 任務目標
 
-根據單一已完成或接近完成的 lesson，整理或精修 `05-note.md` 內的 `## Flashcards`，讓這份 lesson 最值得長期複習的內容留下來。
+在單一 lesson 收尾並完成 `04-report.md` 校準後，整理或精修 `05-note.md` 內的 `## Flashcards`，讓這份 lesson 最值得長期複習的內容留下來。
 
 這個 prompt 的核心工作，是把 lesson 過程中已經成熟的理解收成卡片，而不是把整份 lesson 改寫一遍。
 
@@ -78,7 +78,7 @@ description: "Generate or refine one lesson's flashcards from completed QA, comm
 1. 無法判斷要處理哪一份 lesson
 2. lesson 不存在
 3. `05-note.md` 不存在
-4. `04-report.md` 尚未完成，且無法作為最終校對依據
+4. lesson 尚未收尾，或 `04-report.md` 尚未完成校準、無法作為最終校對依據
 5. lesson 內容仍停留在初始化骨架，尚未出現足夠成熟的卡片素材
 6. 現有 `## Flashcards` 已經足夠完整可用，沒有明顯補強空間
 
@@ -159,8 +159,8 @@ description: "Generate or refine one lesson's flashcards from completed QA, comm
 格式範例：
 
 ```md
-- liveness probe 失敗會發生什麼？ #DevOps #card
-	- Pod 會被 `kubelet` 重啟
+- liveness probe 連續失敗達門檻會發生什麼？ #DevOps #card
+	- `kubelet` 終止該容器，再依重啟策略決定是否重啟容器
 	- 它處理的是「容器是否還活著」，不是「是否已準備接流量」
 ```
 
