@@ -26,12 +26,13 @@ When working in this repo, optimize for:
 
 ## Project Model
 
-Treat WeaMind as one project with two repositories and two layers of responsibility:
+Treat WeaMind as one project with three repositories and two layers of responsibility:
 
-- `weamind`: the application repo, containing LINE Bot product logic, FastAPI app code, background jobs, Redis locking, and tests
-- `weamind-infra`: the infra repo, containing Kubernetes manifests, deployment structure, environment configuration, and infra documentation
+- `weamind` (application layer, `~/Code/WeaMind`): LINE Bot product logic, FastAPI app code and forecast API, background jobs, Redis locking, and tests
+- `weamind-web` (application layer, `~/Code/weamind-web`): the weather map frontend served at `/map`
+- `weamind-infra` (infra layer, this repo): Kubernetes manifests, deployment structure, environment configuration, and infra documentation
 
-Use the two-repo project model when explaining architecture, deployment, or debugging choices.
+Use this project model when explaining architecture, deployment, or debugging choices.
 
 ## CKA Repository Boundary
 
@@ -105,6 +106,6 @@ Do not commit until Kyo has reviewed the diff and said ok. After editing, stop a
 
 ## Release Management
 
-This repo is versioned with git tags, GitHub Releases, and `CHANGELOG.md`. Before adding a changelog entry, tagging, or publishing a release, read `references/release-management.md` and follow it. To release, follow `.github/prompts/release.prompt.md`.
+This repo is versioned with git tags, GitHub Releases, and `CHANGELOG.md`. Before adding a changelog entry, tagging, or publishing a release, and after verifying a deployment, read `references/release-management.md` and follow it. To release, follow `.github/prompts/release.prompt.md`.
 
 A PR that changes cluster state adds its entry under `## [Unreleased]` in `CHANGELOG.md`. Tagging and pushing are Kyo's decision; do not tag or publish a release unless asked.
