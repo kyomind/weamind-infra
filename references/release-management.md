@@ -21,6 +21,15 @@ A quick test: if the changelog entry has to explain why the thing exists at all,
 
 Do not move to the next major version lightly. When unsure between minor and major, choose minor; only a change Kyo judges to be truly major bumps major.
 
+## When to Release
+
+After each deployment is verified, check `## [Unreleased]` against these triggers and remind Kyo when one applies:
+
+- **A new mechanism** (a minor or major change): release the same day it is verified.
+- **Only patch changes**, such as image bumps: release once at the end of the month. Skip the month when nothing changed.
+
+There is no schedule or automation: a tag needs a verified cluster, and one release per image bump would be noise. If a month passes without a deployment, the next deployment catches it.
+
 ## Changelog Flow
 
 - A PR that changes cluster state adds its entry under `## [Unreleased]` in `CHANGELOG.md`, in the same PR.

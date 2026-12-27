@@ -40,6 +40,8 @@ tag 的定義與版號規則以 `references/release-management.md` 為準，開�
 - **`Unreleased` 是空的，但最新 tag 之後有會改變叢集狀態的 commit**：代表漏記。依那些 commit 草擬條目，寫進 `Unreleased`（不 commit），在下一步連同版號一起給 Kyo 看。
 - **以上皆非**：沒有東西可發，回報後結束。
 
+有內容可發時，對照 `references/release-management.md` 的 When to Release，說明符合哪個觸發條件。都不符合就告訴 Kyo 可以再累積，由 Kyo 決定是否照發。
+
 ### 4. 建議版號並詢問
 
 依 `references/release-management.md` 的版號規則，取影響最大的那一筆決定升級幅度，然後向 Kyo 提出：
