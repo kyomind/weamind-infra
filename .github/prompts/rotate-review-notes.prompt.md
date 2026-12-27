@@ -63,7 +63,7 @@ description: "Rotate learning/review/notes.md into the next numbered notes-XX.md
 
 ### 步驟 2：決定下一個封存檔名
 
-只搜尋 `learning/review/` 目錄下符合 `notes-XX.md` 的檔案。
+只用 `learning/review/` 直屬的 `notes-XX.md` 決定序號，不計入 `raw/`。
 
 規則：
 
@@ -74,7 +74,7 @@ description: "Rotate learning/review/notes.md into the next numbered notes-XX.md
 
 ### 步驟 3：複製 `notes.md` 到封存檔與備份
 
-這一步應以檔案層級複製完成，優先使用 shell 指令，例如 `cp`。不要把來源內容讀出後再用新文字重建成目標檔。
+若下一個序號超過 `99`，或主封存檔、原始備份任一路徑已存在，立即停止並回報。先確認兩處都可新建，再用不覆寫的檔案複製方式；任一複製失敗或被略過就停止。不要用新文字重建目標檔。
 
 把 `learning/review/notes.md` 原樣複製成：
 
