@@ -47,7 +47,7 @@ tag 的定義與版號規則以 `references/release-management.md` 為準，開�
 依 `references/release-management.md` 的版號規則，取影響最大的那一筆決定升級幅度，然後向 Kyo 提出：
 
 - 建議的版號，以及一句理由（哪一筆變更決定了幅度）。
-- 本次發版的 CHANGELOG 變更：先用建議的版號把第 5 步第 1 點的改名寫進工作樹（不 commit），讓 Kyo 自己看 `git diff`。Kyo 要先看過 diff 才選版號；在回應裡貼出內容不能取代這一步。
+- 若已有未打 tag 的版本段落且 `Unreleased` 為空，展示該段落請 Kyo 確認，不改檔。只有需要改名時，才先用建議的版號把第 5 步第 1 點的改名寫進工作樹（不 commit），讓 Kyo 自己看 `git diff`。有變更時，Kyo 要先看過 diff 才選版號；在回應裡貼出內容不能取代這一步。
 - 其他合理的版號選項。
 
 等 Kyo 選定。Kyo 要求修改條目或選了別的版號時，改在工作樹裡，請他再看一次 diff 並確認後才繼續。

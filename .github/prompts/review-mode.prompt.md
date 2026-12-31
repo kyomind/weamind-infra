@@ -29,7 +29,7 @@ description: "Enter WeaMind infra review mode: answer only the user's review que
 啟用後先讀：
 
 - `learning/review/rules.md`
-- `learning/review/notes.md`
+- `learning/review/notes.md`（存在時才讀；缺檔時依第 8 點初始化）
 
 需要補充背景或查歷史時，再依問題讀取相關文件，例如：
 
