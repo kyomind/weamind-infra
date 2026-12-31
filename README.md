@@ -66,7 +66,7 @@ AI 協作規則與操作邊界見 [AGENTS.md](AGENTS.md)；可重用的任務提
 2. **Traefik 設定**：確保內建 Ingress Controller 正確綁定私有網路。
 3. **cert-manager 安裝**：部署 cert-manager + ClusterIssuer（Cloudflare DNS-01）。
 4. **應用部署**：首次部署時，先準備 `weamind` Namespace、同一命名空間裡的 `weamind-secret`（不進 Git），以及 `ServiceMonitor` 所需的 CRD（由可觀測性堆疊提供）。由 `argocd/weamind.yaml` 定義的 Application 管理 `manifests/`。
-5. **公開入口配置**：設定 Hetzner Load Balancer 的 TCP 443 轉發與健康檢查，並讓 Cloudflare DNS 指向 LB 公網 IP。
+5. **公開入口配置**：設定 Hetzner Load Balancer 的 HTTP `80 → 80`、TCP `443 → 443` 轉發與健康檢查，並讓 Cloudflare DNS 指向 LB 公網 IP。
 6. **流量切換**：修改 LINE Developers webhook URL，將流量從 `api.kyomind.tw` 切換到 `k8s.kyomind.tw`。
 
 `main` 的 `manifests/` 有變更時，Argo CD 會自動同步。確認 Application 的 revision 對應預期提交、狀態為 `Synced` 和 `Healthy`，再用 `make rollout` 檢查前後端。回滾請透過 PR 還原 Git 宣告，不要用 `make deploy` 或 `make rollback` 繞過 Git。刪除資源與修改 Application 本身需另行處理。
@@ -85,7 +85,7 @@ PostgreSQL 與 Redis 透過內網連接 K8s 叢集。資料層穩定性優先，
 
 ### cert-manager + DNS-01
 
-Hetzner 託管憑證不支援 Cloudflare DNS，改用 cert-manager 搭配 DNS-01 驗證。Hetzner Load Balancer 只做 TCP 443 passthrough，TLS 終止在 Traefik。
+Hetzner 託管憑證不支援 Cloudflare DNS，改用 cert-manager 搭配 DNS-01 驗證。Hetzner Load Balancer 轉發 HTTP 並讓 TCP 443 passthrough；Traefik 負責將 HTTP 轉址至 HTTPS，並終止 TLS。
 
 ### LINE Webhook URL 切換
 
