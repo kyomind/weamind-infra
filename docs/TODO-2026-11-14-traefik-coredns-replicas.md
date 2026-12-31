@@ -4,9 +4,8 @@
 
 ## MEMOS
 
-- 2026-12-27 核對：仍未開始。repo 找不到 Traefik/CoreDNS 副本、`HelmChartConfig`、CHANGELOG 或 DONE 變更；本檔最後修改為 2026-11-14，原定 2026-11-15 開工沒有執行紀錄。
-- 當時的觀測、缺口清單與「明天開工前先做」都仍是待確認起點；叢集現況未查，需唯讀查 `kube-system` 兩個 Deployment 與相關設定。
-- 待 Kyo 決定：是否仍要做（建議若要做，先完成原設計討論與 Kyo 同意的驗證標準，完成後才改 DONE 並補 `CHANGELOG.md`；若暫緩，更新本文與再評估條件）。
+- **2026-12-29 核對：仍待 Kyo 決定是否啟動。** 未見擴副本的執行紀錄；下方單副本是 11-14 的觀測，「明天開工」已過期。先唯讀確認兩個 Deployment 的副本數、分散與設定來源。
+- **擴 Traefik 前須先談限流。** `/weather` 的額度由每個 Traefik 副本獨立計算（平均 10 次／秒、`burst: 20`，見 `manifests/middleware-limit-forecasts.yaml`、`CHANGELOG.md`）。流量分到兩個副本時，總放行量可能加倍。先與 Kyo 確認總額度及每副本設定，再把跨副本的放行量、超額回 `429` 與 LINE webhook 不受影響納入下方驗收標準；未核准前不變更。
 
 給沒有上下文的下一個 AI：先讀這一節。
 

@@ -4,8 +4,8 @@
 
 ## MEMOS
 
-- **2026-12-27 核對：** 自動同步驗收仍無紀錄。2026-12-25 接管後已有三個改動 `manifests/` 的 PR 合併（#32 2026-12-25、#33、#34 2026-12-26），但 repo 沒有自動觸發、revision 對上、`Synced`/`Healthy`、`make rollout` 或功能驗證的紀錄，本輪未連叢集（未驗證）。
-- 接手先唯讀查 `argocd` Application 的 revision、operationState 與 health，再補記結果；勿直接 apply。下方 2026-12-03 原始交接與「下次接手流程與待辦」的安裝與建立 Application 步驟已失效；`Makefile`／部署回滾責任已由 2026-12-26 的 `README.md`、`AGENTS.md`（`9e4b7c2`）改為 Argo CD 路徑。selfHeal、prune、Sealed Secrets 仍尚未做。
+- **2026-12-26 已完成自動同步驗收，無須重部署。** PR #34 更新 `manifests/deployment.yaml` 後，Argo CD 自動同步至 `b62f36a`，狀態為 `Synced`、`Healthy`，`make rollout` 通過，兩個新版 Pod 各回應一次預報查詢（HTTP 200）。見 `WeaMind/docs/FIX-2026-12-26-stale-db-connection.md`。
+- 2026-12-29 更正：12-27「無紀錄」的判斷與下方「待驗收」、安裝及建立 Application 步驟均已失效。部署與回滾依 `README.md`、`AGENTS.md` 走 Git；`selfHeal`、`prune` 與 Sealed Secrets 是未核准的後續議題。
 
 **2026-12-25 更新：已接管，勿重建或重跑首次同步。** `argocd/weamind.yaml` 管理同步政策，不在自己的監看目錄內。live 已啟用自動同步，`prune`、`selfHeal` 關閉。要暫停後續自動同步，須先核准再將 live 的 `spec.syncPolicy.automated.enabled` 設為 `false`，並對齊檔案；這不會取消進行中的操作。
 

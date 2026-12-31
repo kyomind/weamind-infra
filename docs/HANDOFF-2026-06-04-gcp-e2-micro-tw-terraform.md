@@ -4,8 +4,8 @@
 
 ## MEMOS
 
-- 2026-12-27 核對：2026-12-08 已確認本 stack 的 VM 與三條 firewall rule 存在並對應 Terraform state（RUNNING；見 `docs/DONE-2026-12-08-gcp-tw-remote-state.md`）；state 已於 2026-12-08 遷到 GCS backend。原「尚未 apply」段落已失效。
-- 仍待決或無紀錄：第一個月帳單觀察、是否從 25GB 擴到 30GB（`terraform/gcp-e2-micro-tw/variables.tf` 仍固定 25GB）、本主題的 DONE 文件。
+- **2026-12-29 核對：勿照下方首次建立流程重跑 `apply`。** 2026-12-08 已核對 VM（當時 `RUNNING`）與三條防火牆規則均對應 Terraform state，遷至 GCS 前後的 plan 都無變更（`docs/DONE-2026-12-08-gcp-tw-remote-state.md`）。正文「尚未執行」與「待處理事項」以資源尚未建立為前提，已過時。
+- 遷移紀錄不能證明原始 `apply` 過程、首次登入驗證或首月費用。先向 Kyo 確認既有驗證紀錄與首月帳單，再決定是否從 25 GB 擴至 30 GB、是否收尾；`terraform/gcp-e2-micro-tw/variables.tf` 仍限定 25 GB。
 - 本次已在 `terraform/` 下新增 `gcp-e2-micro-tw/`，定位是第二個最小 Terraform target：台灣區付費 `e2-micro` VM。
 - 這不是 Free Tier 練習；核心差異是 region 固定為 `asia-east1`，因此要用付費 VM / FinOps 視角看待。
 - 第一版成本契約是 `e2-micro`、`pd-balanced` 25GB、`STANDARD` network tier、ephemeral external IP、不安裝 Ops Agent、不建立自動備份或 snapshot schedule。
