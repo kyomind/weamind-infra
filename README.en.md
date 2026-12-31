@@ -59,7 +59,7 @@ For AI collaboration rules and operational boundaries, see [AGENTS.md](AGENTS.md
 2. **Traefik configuration**: Ensure the built-in Ingress Controller binds to the private network.
 3. **cert-manager installation**: Deploy cert-manager + ClusterIssuer (Cloudflare DNS-01).
 4. **Application deployment**: For the first deployment, prepare the `weamind` namespace, the `weamind-secret` Secret in that namespace (not committed to Git), and the `ServiceMonitor` CRD provided by the observability stack. The Application defined in `argocd/weamind.yaml` manages `manifests/`.
-5. **Public entry setup**: Configure the Hetzner Load Balancer for TCP 443 forwarding and health checks, then point Cloudflare DNS to the LB public IP.
+5. **Public entry setup**: Configure the Hetzner Load Balancer with HTTP `80 → 80` and TCP `443 → 443` forwarding plus health checks, then point Cloudflare DNS to the LB public IP.
 6. **Traffic switch**: Update the LINE Developers webhook URL to cut traffic over from `api.kyomind.tw` to `k8s.kyomind.tw`.
 
 Argo CD automatically syncs changes to `manifests/` on `main`. Check the expected revision, `Synced` and `Healthy`, then run `make rollout` for both Deployments. Roll back by reverting the declarations via PR, not by running `make deploy` or `make rollback`. Resource deletion and changes to the Application itself require separate action.
@@ -78,7 +78,7 @@ PostgreSQL and Redis connect to the K8s cluster over a private network. Keeping 
 
 ### cert-manager + DNS-01
 
-Hetzner's managed certificates don't support Cloudflare DNS, so cert-manager with DNS-01 validation is used instead. The Hetzner Load Balancer handles TCP 443 passthrough only; TLS termination happens at Traefik.
+Hetzner's managed certificates don't support Cloudflare DNS, so cert-manager with DNS-01 validation is used instead. The Hetzner Load Balancer forwards HTTP and passes TCP 443 through; Traefik redirects HTTP to HTTPS and terminates TLS.
 
 ### LINE Webhook URL switching
 
