@@ -156,17 +156,9 @@ terraform plan
 ```bash
 terraform apply
 terraform output
-gcloud compute instances describe e2-micro-tw --zone asia-east1-b
-gcloud compute ssh kyo@e2-micro-tw --zone asia-east1-b --ssh-key-file=/Users/kyo/.ssh/gcp
 ```
 
-若要做更乾淨的 SSH 證據，也可用 `terraform output external_ip` 取得 IP 後，再用 raw SSH：
-
-```bash
-ssh -i /Users/kyo/.ssh/gcp kyo@<external-ip>
-```
-
-驗證時要注意：`gcloud compute ssh` 可能會混入 project metadata / helper 行為。若要確認 Terraform instance metadata key path 是否足夠，raw SSH 證據通常比較乾淨。
+用一般 gcloud SSH 連線，確認能否登入。
 
 ## 待處理事項
 
